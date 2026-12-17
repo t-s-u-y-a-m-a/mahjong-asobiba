@@ -1,0 +1,166 @@
+<title>アプリ名</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<style>
+/* 麻雀アプリ群 共通シェル（mahjong-kit / references/design.md） */
+:root{
+  --bg:#F3F6F2; --surface:#FFFFFF; --surface-2:#E8EFEA; --ink:#1B2B24; --muted:#5C6E66; --line:#D6E0DA;
+  --felt:#1E6B52; --on-felt:#FFFFFF; --accent:#D9452B; --gold:#B8860B; --ok:#2E8B57; --ng:#C0392B;
+  --ok-bg:#E3F3EA; --ng-bg:#FBE7E4; --acc-bg:#FCEBE6;
+  --tile-face:#FBF8EF; --tile-edge:#D8CFB6; --tile-back:#2F7D5E;
+  --pin-blue:#1F4F9C; --pin-green:#2C7A3F; --pin-red:#C0392B; --tile-ink:#1B1B1B;
+  --font-ui:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  --font-disp:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  --font-tile:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --radius:12px;
+  --tw:clamp(18px, calc((min(100vw, 560px) - 92px) / 14), 34px); /* 14枚が1行に収まる牌幅 */
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1A16; --surface:#17251F; --surface-2:#1F3029; --ink:#E6EFEA; --muted:#9DB2A8; --line:#2A3B34;
+  --felt:#2F8F6E; --accent:#F06A4F; --gold:#E3B341; --ok:#4CC38A; --ng:#FF6B5E; --ok-bg:#16352A; --ng-bg:#3A1E1B; --acc-bg:#3A221C;
+  --tile-face:#F1ECDD; --tile-edge:#B9AE8F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F1A16; --surface:#17251F; --surface-2:#1F3029; --ink:#E6EFEA; --muted:#9DB2A8; --line:#2A3B34;
+  --felt:#2F8F6E; --accent:#F06A4F; --gold:#E3B341; --ok:#4CC38A; --ng:#FF6B5E; --ok-bg:#16352A; --ng-bg:#3A1E1B; --acc-bg:#3A221C;
+  --tile-face:#F1ECDD; --tile-edge:#B9AE8F; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.65;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--felt)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--felt);color:var(--on-felt)}
+.topbar-in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:10px;min-height:52px}
+.logo{font-family:var(--font-disp);font-size:19px;letter-spacing:.02em;font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-btn{background:rgba(255,255,255,.14);border:0;color:var(--on-felt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.tb-btn:hover{background:rgba(255,255,255,.24)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 104px;display:flex;flex-direction:column;gap:16px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs-in{max-width:560px;margin:0 auto;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.tab{background:none;border:0;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted)}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--felt)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--felt)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:800;background:var(--felt);color:var(--on-felt);font-size:15px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.acc{background:var(--accent);color:#fff}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--surface-2);white-space:nowrap}
+.chip.felt{background:var(--felt);color:var(--on-felt)} .chip.gold{background:var(--gold);color:#fff}
+.ok{color:var(--ok)} .ng{color:var(--ng)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:20}
+
+/* 牌（tiles.js と同じ。Tiles.injectCSS() を使うならこのブロックは消してよい） */
+.t{width:var(--tw);height:calc(var(--tw) * 4 / 3);flex:none;display:block}
+.t.side{width:calc(var(--tw) * 4 / 3);height:calc(var(--tw) * 1.1)}
+.tf{fill:var(--tile-face);stroke:var(--tile-edge);stroke-width:.6}
+.te{fill:var(--tile-edge)}
+.tb{fill:var(--tile-back)}
+.fb-b{fill:var(--pin-blue)}.fb-g{fill:var(--pin-green)}.fb-r{fill:var(--pin-red)}.fb-k{fill:var(--tile-ink)}
+.sb-b{stroke:var(--pin-blue)}.sb-g{stroke:var(--pin-green)}.sb-r{stroke:var(--pin-red)}
+.tk{font-family:var(--font-tile);font-weight:700}
+.hand{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 8px}
+.grp{display:flex;align-items:flex-end;gap:1px;flex:none}
+.wintile{display:flex;flex-direction:column;align-items:center;gap:2px;margin-left:4px}
+.wintile .lab{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:.05em;line-height:1}
+.wintile .t{filter:drop-shadow(0 0 2px var(--accent))}
+.handlab{font-size:11px;font-weight:700;color:var(--muted);margin-top:6px}
+.melds{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+
+/* ここから下にアプリ固有の CSS */
+</style>
+
+<header class="topbar"><div class="topbar-in">
+  <div class="logo">アプリ名</div>
+  <button class="tb-btn" id="nickBtn" type="button">ニックネーム</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabs" id="tabs" aria-label="メニュー"><div class="tabs-in">
+  <button class="tab" data-v="home" type="button"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>ホーム</button>
+  <button class="tab" data-v="play" type="button"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2"/><path d="M12 8v6M9 11h6"/></svg>あそぶ</button>
+  <button class="tab" data-v="rank" type="button"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>ランキング</button>
+  <button class="tab" data-v="record" type="button"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>成績</button>
+</div></nav>
+<div id="layer"></div>
+
+<!-- 共通部品：scripts/inline.ps1（または inline.js）で assets の最新版に置き換わる -->
+<script data-mj="engine"></script>
+<script data-mj="tiles"></script>
+
+<script>
+// ---------- 共通ヘルパー ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+// ---------- 保存（references/storage.md） ----------
+const LS = 'mj-APPNAME-v1';                    // アプリごとに変える
+const S = { view: 'home', nick: '' };          // 画面の状態
+const Data = { db: null, uid: null, best: {}, history: [], ranking: [], rankState: 'loading', queue: Promise.resolve() };
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ nick: S.nick, best: Data.best, history: Data.history.slice(-100) })); } catch (e) {} }
+(() => { const l = loadLocal(); S.nick = l.nick || ''; Data.best = l.best || {}; Data.history = l.history || []; })();
+
+async function initCloud() {
+  if (!window.claude || typeof window.claude.use !== 'function') { Data.rankState = 'off'; softRender(); return; }
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    Data.db = db;
+    if (user) Data.uid = await user.id();
+    if (!db) { Data.rankState = 'off'; softRender(); return; }
+    db.collection('scores').onSnapshot(snap => {
+      Data.ranking = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      Data.rankState = 'ok';
+      const mine = Data.ranking.find(r => r.id === Data.uid);
+      if (mine && mine.nick && !S.nick) S.nick = mine.nick;
+      softRender();
+    }, () => { Data.rankState = 'error'; softRender(); });
+  } catch (e) { Data.rankState = 'off'; softRender(); }
+}
+function cloudWrite(fn) { Data.queue = Data.queue.then(fn).catch(() => {}); return Data.queue; }
+function pushScore() {
+  if (!Data.db || !Data.uid) return;
+  cloudWrite(() => Data.db.doc('scores/' + Data.uid).set({ nick: S.nick, best: Data.best, updatedAt: Date.now() }));
+}
+
+// ---------- 画面 ----------
+const VIEWS = {
+  home() {
+    const g = MJ.genHand({ dora: true });
+    const r = g.res;
+    return `<section class="card"><div class="eyebrow">サンプル</div><h1 style="font-size:20px">共通部品の動作確認</h1>
+      ${Tiles.hand(g.hand)}
+      <p class="small">${r.isYakuman ? r.yakuman.map(y => y.name).join('・') : r.yaku.map(y => `${y.name} ${y.han}翻`).join('・')}${r.dora ? `・ドラ${r.dora}` : ''}</p>
+      <p><b class="num">${r.isYakuman ? '' : `${r.fu}符 ${r.han}翻`}</b>　${r.pay.text}${r.pay.limit ? `（${r.pay.limit}）` : ''}</p>
+      <button class="btn" type="button" data-act="again">別の手</button></section>`;
+  },
+  play() { return `<section class="card"><h2>あそぶ</h2><p class="muted">ここにゲーム本体</p></section>`; },
+  rank() {
+    if (Data.rankState === 'off') return `<section class="card"><h2>ランキング</h2><p class="muted small">この画面ではランキングを使えません。記録はこの端末にだけ保存されます。</p></section>`;
+    if (Data.rankState === 'loading') return `<section class="card"><h2>ランキング</h2><p class="muted">読み込み中…</p></section>`;
+    return `<section class="card"><h2>ランキング</h2>${Data.ranking.map(r => `<div class="row"><span>${esc(r.nick || '名無し')}</span></div>`).join('') || '<p class="muted">まだ記録がありません</p>'}</section>`;
+  },
+  record() { return `<section class="card"><h2>成績</h2><p class="muted">${Data.history.length} 回プレイ</p></section>`; },
+};
+function render() {
+  $('#app').innerHTML = VIEWS[S.view]();
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.view ? 'page' : 'false'));
+}
+function softRender() { if (['home', 'rank', 'record'].includes(S.view)) render(); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { S.view = b.dataset.v; render(); window.scrollTo(0, 0); } });
+$('#app').addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; if (a.dataset.act === 'again') render(); });
+render();
+initCloud();
+</script>

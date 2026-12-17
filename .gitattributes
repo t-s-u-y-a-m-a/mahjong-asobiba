@@ -1,0 +1,3 @@
+# 改行は LF のまま保存する（.sh を CRLF にすると動かなくなるため）
+* text=auto eol=lf
+*.png binary

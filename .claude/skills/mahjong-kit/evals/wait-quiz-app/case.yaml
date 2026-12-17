@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: wait-quiz-app
+expected_outcome: |
+  index.html が1枚でき、テンパイの13枚が表示され、待ちを複数選んで答え合わせができる。
+  出題される手は必ずテンパイで、正解の待ちは正しく（純カラを除く）、
+  色・フォント・牌の描き方は麻雀アプリ群の共通デザイン（DESIGN.md）にそろっている。
+  10問で正解数と時間を出し、ベストは localStorage に残る。

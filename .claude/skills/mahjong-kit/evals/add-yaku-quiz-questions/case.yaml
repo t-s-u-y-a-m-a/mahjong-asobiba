@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: add-yaku-quiz-questions
+expected_outcome: |
+  既存の QUESTIONS と同じ形式（id, lv, hand, win, melds, round, seat, expect など）の5問。
+  どの問題も14枚で5枚目の牌がなく、和了形で、expect の役が実際に成立する役と完全に一致する。
+  全問に三色同順か一気通貫が含まれ、鳴きの問題が1問以上ある。元のファイルは変更されていない。

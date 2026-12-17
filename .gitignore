@@ -1,0 +1,12 @@
+# スキル作成時の一時ファイル（評価の作業場所と、スキルを固めた配布ファイル）
+mahjong-kit-workspace/
+mahjong-kit.skill
+
+# 共通部品へ置き換える前の手動バックアップ（以後は git の履歴で戻せる）
+_backup-before-mahjong-kit-*/
+
+# Claude Code の個人設定（公開しない）
+.claude/settings.local.json
+
+# 麻雀と関係ないファイル（GitHub には置かない）
+todo.html

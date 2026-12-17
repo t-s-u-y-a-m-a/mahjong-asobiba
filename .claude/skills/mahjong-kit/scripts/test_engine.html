@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>mahjong-kit engine test</title>
+<!-- Node がない環境用：このファイルをブラウザで開くとテスト結果が表示される -->
+<pre id="out">running...</pre>
+<script src="../assets/engine.js"></script>
+<script>window.__res = null;</script>
+<script src="test_engine.js"></script>
+<script>
+  // test_engine.js は即時関数なので、結果はコンソールと下に出す
+</script>
+<script>document.getElementById('out').textContent = MJ_TEST_RESULT ? MJ_TEST_RESULT.log : 'エラー（コンソールを確認）';</script>

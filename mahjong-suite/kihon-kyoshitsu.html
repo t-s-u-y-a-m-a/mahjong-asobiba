@@ -1,0 +1,1706 @@
+<title>麻雀きほん教室</title>
+<meta name="claude:search" content="麻雀を初めて覚える人向けのレッスンアプリ。牌の種類、面子と雀頭、和了の形、テンパイと待ち、ドラなどを順番に学び、各レッスンの小テストと練習問題で確かめる。牌の絵を使った図解と用語集、修了証つき。緑の卓色のスマホ向け入門教材。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<style>
+/* 中央1カラム（最大560px）＋固定トップバー＋固定タブナビ。共通仕様 mahjong-suite/DESIGN.md に準拠 */
+:root{
+  --bg:#F3F6F2; --surface:#FFFFFF; --surface-2:#E8EFEA; --ink:#1B2B24; --muted:#5C6E66; --line:#D6E0DA;
+  --felt:#1E6B52; --on-felt:#FFFFFF; --accent:#D9452B; --gold:#B8860B; --ok:#2E8B57; --ng:#C0392B;
+  --tile-face:#FBF8EF; --tile-edge:#D8CFB6; --tile-back:#2F7D5E;
+  --pin-blue:#1F4F9C; --pin-green:#2C7A3F; --pin-red:#C0392B; --tile-ink:#1B1B1B;
+  --ok-soft:#E3F3EA; --ng-soft:#FBE7E4; --gold-soft:#FBF1D6;
+  --f-ui:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  --f-display:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+  --f-tile:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1A16; --surface:#17251F; --surface-2:#1F3029; --ink:#E6EFEA; --muted:#9DB2A8; --line:#2A3B34;
+  --felt:#2F8F6E; --accent:#F06A4F; --gold:#E3B341; --ok:#4CC38A; --ng:#FF6B5E;
+  --tile-face:#F1ECDD; --tile-edge:#B9AE8F;
+  --ok-soft:#173A2A; --ng-soft:#3F1F1B; --gold-soft:#3A3016; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A16; --surface:#17251F; --surface-2:#1F3029; --ink:#E6EFEA; --muted:#9DB2A8; --line:#2A3B34;
+  --felt:#2F8F6E; --accent:#F06A4F; --gold:#E3B341; --ok:#4CC38A; --ng:#FF6B5E;
+  --tile-face:#F1ECDD; --tile-edge:#B9AE8F;
+  --ok-soft:#173A2A; --ng-soft:#3F1F1B; --gold-soft:#3A3016; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.75;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--felt)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--felt);color:var(--on-felt)}.home-link{display:inline-flex;align-items:center;flex:none;min-height:32px;padding:4px 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);color:inherit;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:0;text-decoration:none;white-space:nowrap}.home-link:hover{background:rgba(255,255,255,.14)}.home-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media(max-width:420px){.home-link .hl-t{display:none}.home-link{padding:4px 12px;font-size:15px}}
+.topbar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{font-family:var(--f-display);font-size:19px;letter-spacing:.04em;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.logo small{font-family:var(--f-ui);font-size:11px;opacity:.85;font-weight:700;letter-spacing:.1em}
+.iconbtn{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:var(--on-felt);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding-block:18px calc(96px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.nav-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:0;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted)}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--felt)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--felt)}
+.h-page{font-family:var(--f-display);font-size:24px;font-weight:400;letter-spacing:.02em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:800;background:var(--felt);color:var(--on-felt);font-size:15px}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.chip.todo{background:var(--surface-2);color:var(--muted)}
+.chip.doing{background:var(--gold-soft);color:var(--gold)}
+.chip.done{background:var(--ok-soft);color:var(--ok)}
+/* progress */
+.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--felt);border-radius:999px;transition:width .4s}
+.hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.bignum{font-family:var(--f-display);font-size:34px;line-height:1;color:var(--felt)}
+.bignum small{font-size:15px;color:var(--muted);font-family:var(--f-ui);font-weight:700}
+/* lesson list */
+.lessons{display:flex;flex-direction:column;gap:8px}
+.lesson-item{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.lesson-item .no{font-family:var(--f-display);font-size:18px;color:var(--felt);text-align:center;background:var(--surface-2);border-radius:10px;padding:4px 0}
+.lesson-item.done .no{background:var(--felt);color:var(--on-felt)}
+.lesson-item b{display:block;font-size:15px;line-height:1.4}
+.lesson-item span.sub{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.lesson-item.next{border-color:var(--felt);box-shadow:0 0 0 2px color-mix(in srgb,var(--felt) 25%,transparent)}
+/* lesson body */
+.lesson h2{font-size:17px;margin-bottom:6px}
+.lesson .card p+p{margin-top:8px}
+.lesson ul{margin:6px 0 0;padding-left:1.2em}
+.lesson li+li{margin-top:4px}
+.fig{margin-top:10px;background:var(--surface-2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-x:auto}
+.fig .cap{font-size:12px;color:var(--muted);line-height:1.5}
+.figrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.figitem{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.figitem .lbl{font-size:12px;font-weight:800}
+.note{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin-top:8px}
+.tag-ok{color:var(--ok);font-weight:800}
+.tag-ng{color:var(--ng);font-weight:800}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.t th{font-size:12px;color:var(--muted)}
+/* tiles */
+.tiles{display:inline-flex;align-items:flex-end;flex-wrap:wrap;gap:2px;--tw:30px;row-gap:6px}
+.tiles .gap{width:calc(var(--tw)*.35)}
+.tile{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.tile svg{display:block;width:var(--tw);height:calc(var(--tw)*40/30)}
+.tile.side svg{width:calc(var(--tw)*40/30);height:calc(var(--tw)*33/30)}
+/* mahjong-kit tiles.js の牌パーツ（Tiles.CSS のうち .hand/.grp 以外。.hand はこの画面の .tiles.hand と名前がぶつかるため injectCSS は使わない） */
+.t{width:var(--tw,30px);height:calc(var(--tw,30px) * 4 / 3);flex:none;display:block}
+.t.side{width:calc(var(--tw,30px) * 4 / 3);height:calc(var(--tw,30px) * 1.1)}
+.tf{fill:var(--tile-face);stroke:var(--tile-edge);stroke-width:.6}
+.te{fill:var(--tile-edge)}
+.tb{fill:var(--tile-back)}
+.fb-b{fill:var(--pin-blue)}.fb-g{fill:var(--pin-green)}.fb-r{fill:var(--pin-red)}.fb-k{fill:var(--tile-ink)}
+.sb-b{stroke:var(--pin-blue)}.sb-g{stroke:var(--pin-green)}.sb-r{stroke:var(--pin-red)}
+.tk{font-family:var(--f-tile);font-weight:700}
+.tile .nm{font-size:9px;line-height:1.1;color:var(--muted);font-weight:700;white-space:nowrap}
+.tiles.sm{--tw:24px}
+.tiles.lg{--tw:38px}
+.tiles.hand{--tw:min(34px,calc((min(100vw,560px) - 44px)/14.6))}
+.hidenames .tile .nm{display:none}
+/* quiz */
+.q{display:flex;flex-direction:column;gap:10px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.qtext{font-size:16px;font-weight:700;line-height:1.6}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.choice:hover:not(:disabled){border-color:var(--felt)}
+.choice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.choice.ng{border-color:var(--ng);background:var(--ng-soft)}
+.choice:disabled{cursor:default}
+.feedback{border-radius:12px;padding:12px 14px;font-size:14px}
+.feedback.ok{background:var(--ok-soft)}
+.feedback.ng{background:var(--ng-soft)}
+.feedback b{display:block;font-size:15px}
+/* practice */
+.prac-grid{display:grid;gap:10px}
+.prac-card{text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.prac-card b{font-size:16px}
+.prac-card .best{font-family:var(--f-display);color:var(--gold);font-size:18px;text-align:right}
+.prac-card .best small{display:block;font-family:var(--f-ui);font-size:10px;color:var(--muted);font-weight:700}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.hud .score{font-family:var(--f-display);font-size:20px;color:var(--gold)}
+.pick{border:0;background:none;padding:0;border-radius:6px;transition:transform .15s}
+.pick.sel{transform:translateY(-8px)}
+.pick.sel svg{filter:drop-shadow(0 3px 0 var(--gold))}
+.pick.flash svg{animation:flash .5s 3}
+@keyframes flash{50%{filter:drop-shadow(0 0 4px var(--gold)) brightness(1.1)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.groups{display:flex;flex-wrap:wrap;gap:10px}
+.group{background:var(--surface-2);border-radius:10px;padding:6px 8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.group .k{font-size:11px;font-weight:800;color:var(--felt)}
+.picker{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;--tw:100%}
+.picker .pick{display:flex;justify-content:center}
+.picker .pick svg{width:100%;max-width:36px;height:auto}
+.picker .pick.on svg{filter:drop-shadow(0 0 0 var(--gold)) drop-shadow(0 3px 0 var(--gold))}
+.picker .pick.on{transform:translateY(-4px)}
+/* glossary */
+.search{width:100%;border:2px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;background:var(--surface);color:var(--ink)}
+.kana-head{font-family:var(--f-display);color:var(--felt);font-size:16px;margin-top:6px}
+.term{padding:10px 0;border-bottom:1px solid var(--line)}
+.term b{font-size:15px}
+.term .rd{font-size:11px;color:var(--muted);margin-left:6px}
+.term p{font-size:13px;color:var(--ink);margin-top:2px}
+/* board */
+.board-row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.board-row .rk{font-family:var(--f-display);color:var(--muted);text-align:center}
+.board-row.me{background:var(--gold-soft);border-radius:10px;padding-inline:8px}
+.board-row .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-row .sc{font-size:11px;color:var(--muted);text-align:right;line-height:1.5;font-variant-numeric:tabular-nums}
+.minibar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.minibar i{display:block;height:100%;background:var(--felt)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,20,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--surface);border-radius:18px;padding:20px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
+.field{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.switch input{width:22px;height:22px;accent-color:var(--felt)}
+/* certificate */
+.cert{background:var(--tile-face);color:#2a2418;border-radius:14px;padding:28px 22px;text-align:center;position:relative;border:6px double #B8860B;display:flex;flex-direction:column;gap:12px;align-items:center}
+.cert h2{font-family:var(--f-display);font-size:30px;letter-spacing:.3em;color:#7a5a10;font-weight:400}
+.cert .name{font-size:24px;font-weight:800;border-bottom:2px solid #B8860B;padding:0 18px 2px}
+.cert p{font-size:14px;line-height:1.9}
+.cert .seal{width:64px;height:64px;border-radius:50%;border:3px solid #C0392B;color:#C0392B;display:grid;place-items:center;font-family:var(--f-tile);font-weight:700;font-size:15px;transform:rotate(-8deg);line-height:1.1}
+.cert .date{font-size:12px;color:#6b5d40}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:30}
+.seat{width:100%;max-width:300px}
+.seat text{font-family:var(--f-ui)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="topbar"><div class="topbar-in">
+  <a class="home-link" href="https://claude.ai/artifact/9HxEy4Fken3GVXAtiF8fW9" target="_blank" rel="noopener" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="logo">麻雀きほん教室 <small id="nickTop"></small></div>
+  <button class="iconbtn" id="btnSettings" type="button">設定</button>
+</div></header>
+<main id="app"></main>
+<nav class="nav" aria-label="メニュー"><div class="nav-in" id="nav"></div></nav>
+<div id="modalRoot"></div>
+
+<script data-mj="engine">
+/* mahjong-kit engine.js — 麻雀アプリ共通の判定エンジン（依存なし）
+ * ブラウザ：<script> に貼ると window.MJ ができる。Node：const MJ = require('./engine.js')
+ *
+ * 牌の種類ID（kind）：0-8 萬子 / 9-17 筒子 / 18-26 索子 / 27-33 字牌（東南西北白發中）
+ * 枚数配列（counts）：長さ34、counts[kind] = 枚数
+ * 136枚の個別ID を使う対局ゲームでは kind = id >> 2（kindOf）、赤五は 16/52/88（isRed）
+ *
+ * 主な関数
+ *   parse('123m456p77z') / toStr(kinds) / toCounts(kinds) / tileName(kind)
+ *   decompose(counts, nSets?)        4面子1雀頭（または nSets 面子1雀頭）への分解を全部
+ *   isAgari(counts) / isChiitoi / isKokushi
+ *   shanten(counts, meldCount=0)     -1=和了, 0=テンパイ
+ *   waits(counts)                    テンパイ時の待ち（自分で4枚使う牌は除く）
+ *   makeHand({hand, win, melds, ...})  文字列から和了手を作る
+ *   analyze(hand)                    役・符・翻・点数（いちばん高い解釈）
+ *   payment(fu, han, dealer, tsumo)  点数（ロン／ツモの支払い）
+ *   genHand(opts)                    役のある和了手をランダムに作る（クイズ用）
+ */
+(function (root) {
+  'use strict';
+  const HONOR = ['東', '南', '西', '北', '白', '發', '中'];
+  const KNUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const SUIT = ['萬', '筒', '索'];
+  const YAOCHU = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
+  const GREEN = new Set([19, 20, 21, 23, 25, 32]); // 2348索 6索 發
+  const FU_LIST = [20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110];
+
+  const isHonor = t => t >= 27;
+  const suitOf = t => Math.floor(t / 9);            // 3 = 字牌
+  const numOf = t => t < 27 ? t % 9 + 1 : 0;        // 1..9（字牌は0）
+  const isTerm = t => t < 27 && (t % 9 === 0 || t % 9 === 8);
+  const isYao = t => isHonor(t) || isTerm(t);
+  const tileName = t => isHonor(t) ? HONOR[t - 27] : KNUM[t % 9] + SUIT[suitOf(t)];
+  const kindOf = id => id >> 2;
+  const isRed = id => id === 16 || id === 52 || id === 88;
+  // ドラ表示牌 → ドラ
+  const doraOf = t => t < 27 ? suitOf(t) * 9 + (t % 9 + 1) % 9 : t <= 30 ? 27 + (t - 27 + 1) % 4 : 31 + (t - 31 + 1) % 3;
+  const sortTiles = a => a.slice().sort((x, y) => x - y);
+
+  // ---------- 文字列 ⇔ 牌 ----------
+  // "123m456p789s11z" → [0,1,2,12,13,14,24,25,26,27,27]（z: 1東2南3西4北5白6發7中、0 は赤五として 5 扱い）
+  function parse(str) {
+    const out = []; let buf = [];
+    for (const ch of String(str)) {
+      if (/[0-9]/.test(ch)) buf.push(+ch === 0 ? 5 : +ch);
+      else if ('mpsz'.includes(ch)) { const base = { m: 0, p: 9, s: 18, z: 27 }[ch]; buf.forEach(n => out.push(base + n - 1)); buf = []; }
+    }
+    return out;
+  }
+  function toStr(kinds) {
+    const s = sortTiles(kinds); let out = '', cur = -1, buf = '';
+    for (const t of s) { const su = suitOf(t); if (su !== cur && buf) { out += buf + 'mpsz'[cur]; buf = ''; } cur = su; buf += isHonor(t) ? t - 26 : t % 9 + 1; }
+    return buf ? out + buf + 'mpsz'[cur] : out;
+  }
+  function toCounts(kinds) { const c = Array(34).fill(0); for (const t of kinds) c[t]++; return c; }
+  function countsToKinds(c) { const a = []; c.forEach((n, t) => { for (let i = 0; i < n; i++) a.push(t); }); return a; }
+  const total = c => c.reduce((a, x) => a + x, 0);
+
+  // ---------- 分解 ----------
+  // 返り値：[{ pair, sets: [{kind:'seq'|'trip', tile}] }]（同じ分解は1回だけ）
+  function decompose(c, nSets) {
+    c = c.slice();
+    const res = [], seen = new Set(), sets = [];
+    function rec() {
+      let i = 0; while (i < 34 && c[i] === 0) i++;
+      if (i === 34) {
+        if (nSets == null || sets.length === nSets) {
+          const key = pair + '|' + sets.map(s => s.kind[0] + s.tile).sort().join(',');
+          if (!seen.has(key)) { seen.add(key); res.push({ pair, sets: sets.map(s => ({ ...s })) }); }
+        }
+        return;
+      }
+      if (c[i] >= 3) { c[i] -= 3; sets.push({ kind: 'trip', tile: i }); rec(); sets.pop(); c[i] += 3; }
+      if (i < 27 && i % 9 <= 6 && c[i + 1] > 0 && c[i + 2] > 0) {
+        c[i]--; c[i + 1]--; c[i + 2]--; sets.push({ kind: 'seq', tile: i }); rec(); sets.pop(); c[i]++; c[i + 1]++; c[i + 2]++;
+      }
+    }
+    let pair;
+    for (pair = 0; pair < 34; pair++) { if (c[pair] < 2) continue; c[pair] -= 2; rec(); c[pair] += 2; }
+    return res;
+  }
+  function isChiitoi(c) {
+    if (total(c) !== 14) return false;
+    let pairs = 0; for (const x of c) { if (x === 2) pairs++; else if (x !== 0) return false; }
+    return pairs === 7;
+  }
+  function isKokushi(c) {
+    if (total(c) !== 14) return false;
+    let n = 0; for (const k of YAOCHU) { if (c[k] < 1) return false; n += c[k]; }
+    return n === 14;
+  }
+  // c：副露を除いた手牌（3n+2 枚）
+  function isAgari(c) {
+    const s = total(c);
+    if (s % 3 !== 2) return false;
+    if (decompose(c).length > 0) return true;
+    return s === 14 && (isChiitoi(c) || isKokushi(c));
+  }
+
+  // ---------- シャンテン数（-1=和了, 0=テンパイ） ----------
+  const suitMemo = new Map();
+  function suitOptions(arr, runs) {
+    const key = (runs ? 's' : 'h') + arr.join('');
+    let r = suitMemo.get(key); if (r) return r;
+    const set = new Set(), n = arr.length;
+    (function rec(i, m, t, p) {
+      while (i < n && arr[i] === 0) i++;
+      if (i >= n) { set.add(m * 100 + Math.min(t, 4) * 2 + p); return; }
+      if (arr[i] >= 3) { arr[i] -= 3; rec(i, m + 1, t, p); arr[i] += 3; }
+      if (runs && i <= 6 && arr[i + 1] > 0 && arr[i + 2] > 0) { arr[i]--; arr[i + 1]--; arr[i + 2]--; rec(i, m + 1, t, p); arr[i]++; arr[i + 1]++; arr[i + 2]++; }
+      if (arr[i] >= 2) { arr[i] -= 2; if (!p) rec(i, m, t, 1); rec(i, m, t + 1, p); arr[i] += 2; }
+      if (runs && i <= 7 && arr[i + 1] > 0) { arr[i]--; arr[i + 1]--; rec(i, m, t + 1, p); arr[i]++; arr[i + 1]++; }
+      if (runs && i <= 6 && arr[i + 2] > 0) { arr[i]--; arr[i + 2]--; rec(i, m, t + 1, p); arr[i]++; arr[i + 2]++; }
+      arr[i]--; rec(i, m, t, p); arr[i]++;
+    })(0, 0, 0, 0);
+    r = [...set];
+    if (suitMemo.size > 200000) suitMemo.clear();
+    suitMemo.set(key, r);
+    return r;
+  }
+  function shantenNormal(c, melds) {
+    let states = [0];
+    const parts = [[c.slice(0, 9), true], [c.slice(9, 18), true], [c.slice(18, 27), true], [c.slice(27, 34), false]];
+    for (const [arr, runs] of parts) {
+      const opts = suitOptions(arr, runs), next = new Set();
+      for (const s of states) {
+        const sm = (s / 100) | 0, st = (s % 100) >> 1, sp = s & 1;
+        for (const o of opts) {
+          const om = (o / 100) | 0, ot = (o % 100) >> 1, op = o & 1;
+          if (sp && op) continue;
+          next.add((sm + om) * 100 + Math.min(st + ot, 4) * 2 + (sp | op));
+        }
+      }
+      states = [...next];
+    }
+    let best = 8;
+    for (const s of states) {
+      const mm = ((s / 100) | 0) + melds, p = s & 1;
+      let tt = (s % 100) >> 1;
+      if (mm + tt > 4) tt = Math.max(0, 4 - mm);
+      best = Math.min(best, 8 - 2 * mm - tt - p);
+    }
+    return best;
+  }
+  function shantenChiitoi(c) { let pairs = 0, kinds = 0; for (const x of c) { if (x >= 1) kinds++; if (x >= 2) pairs++; } return 6 - pairs + Math.max(0, 7 - kinds); }
+  function shantenKokushi(c) { let kinds = 0, pair = 0; for (const k of YAOCHU) { if (c[k] >= 1) kinds++; if (c[k] >= 2) pair = 1; } return 13 - kinds - pair; }
+  function shanten(c, melds = 0) {
+    let s = shantenNormal(c, melds);
+    if (melds === 0) s = Math.min(s, shantenChiitoi(c), shantenKokushi(c));
+    return s;
+  }
+  // 待ち（あと1枚で和了になる種類）。c は 3n+1 枚
+  function waits(c) {
+    const out = [];
+    if (total(c) % 3 !== 1 || shanten(c, (13 - total(c)) / 3) > 0) return out;
+    c = c.slice();
+    for (let k = 0; k < 34; k++) { if (c[k] >= 4) continue; c[k]++; if (isAgari(c)) out.push(k); c[k]--; }
+    return out;
+  }
+
+  // ---------- 役 ----------
+  // han：門前の翻、open：鳴いたときの翻（0 = 鳴くと不成立）、ym：役満
+  const YAKU = {
+    riichi: { name: '立直（リーチ）', han: 1, open: 0 },
+    ippatsu: { name: '一発', han: 1, open: 0 },
+    tsumo: { name: '門前清自摸和（ツモ）', han: 1, open: 0 },
+    pinfu: { name: '平和（ピンフ）', han: 1, open: 0 },
+    tanyao: { name: '断么九（タンヤオ）', han: 1, open: 1 },
+    iipeikou: { name: '一盃口', han: 1, open: 0 },
+    haku: { name: '役牌 白', han: 1, open: 1 },
+    hatsu: { name: '役牌 發', han: 1, open: 1 },
+    chun: { name: '役牌 中', han: 1, open: 1 },
+    bakaze: { name: '役牌 場風', han: 1, open: 1 },
+    jikaze: { name: '役牌 自風', han: 1, open: 1 },
+    haitei: { name: '海底摸月', han: 1, open: 1 },
+    houtei: { name: '河底撈魚', han: 1, open: 1 },
+    rinshan: { name: '嶺上開花', han: 1, open: 1 },
+    chankan: { name: '槍槓', han: 1, open: 1 },
+    doubleRiichi: { name: 'ダブル立直', han: 2, open: 0 },
+    sanshoku: { name: '三色同順', han: 2, open: 1 },
+    ittsu: { name: '一気通貫', han: 2, open: 1 },
+    chanta: { name: '混全帯么九（チャンタ）', han: 2, open: 1 },
+    chiitoi: { name: '七対子', han: 2, open: 0 },
+    toitoi: { name: '対々和', han: 2, open: 2 },
+    sanankou: { name: '三暗刻', han: 2, open: 2 },
+    doukou: { name: '三色同刻', han: 2, open: 2 },
+    sankantsu: { name: '三槓子', han: 2, open: 2 },
+    shousangen: { name: '小三元', han: 2, open: 2 },
+    honroutou: { name: '混老頭', han: 2, open: 2 },
+    ryanpeikou: { name: '二盃口', han: 3, open: 0 },
+    junchan: { name: '純全帯么九（純チャン）', han: 3, open: 2 },
+    honitsu: { name: '混一色', han: 3, open: 2 },
+    chinitsu: { name: '清一色', han: 6, open: 5 },
+    kokushi: { name: '国士無双', ym: 1 },
+    suuankou: { name: '四暗刻', ym: 1 },
+    daisangen: { name: '大三元', ym: 1 },
+    shousuushii: { name: '小四喜', ym: 1 },
+    daisuushii: { name: '大四喜', ym: 1 },
+    tsuuiisou: { name: '字一色', ym: 1 },
+    ryuuiisou: { name: '緑一色', ym: 1 },
+    chinroutou: { name: '清老頭', ym: 1 },
+    chuuren: { name: '九蓮宝燈', ym: 1 },
+    suukantsu: { name: '四槓子', ym: 1 },
+    tenhou: { name: '天和', ym: 1 },
+    chiihou: { name: '地和', ym: 1 },
+  };
+  const WAIT_NAME = { ryanmen: '両面', kanchan: '嵌張（カンチャン）', penchan: '辺張（ペンチャン）', tanki: '単騎', shanpon: '双碰（シャンポン）' };
+
+  // ---------- 和了手 ----------
+  // hand = {
+  //   concealed: [kind...]  手の中の牌（和了牌を含む）
+  //   melds: [{ type:'chi'|'pon'|'minkan'|'ankan', tiles:[kind...], side? }]  side = 横にする牌の位置
+  //   win: kind, tsumo: bool, seat: 27-30（自風）, round: 27-30（場風）
+  //   riichi, ippatsu, doubleRiichi, haitei, houtei, rinshan, chankan, tenhou, chiihou: bool（状況役、任意）
+  //   dora: ドラ・赤ドラ・裏ドラの合計枚数
+  // }
+  // makeHand：文字列から作る。hand は和了牌を除いた手、melds は [{type, s:'555z'}]
+  function makeHand(o) {
+    const concealed = sortTiles(parse(o.hand).concat(parse(o.win)));
+    const melds = (o.melds || []).map(m => { const tiles = parse(m.s || m.tiles); let type = m.type || m.t; if (type === 'kan') type = 'minkan'; return { type, tiles, tile: Math.min(...tiles), side: m.side }; });
+    const wind = v => v == null ? 27 : v < 4 ? 27 + v : v;
+    return Object.assign({}, o, { concealed, melds, win: parse(o.win)[0], tsumo: !!o.tsumo, riichi: !!o.riichi, seat: wind(o.seat), round: wind(o.round), dora: o.dora || 0 });
+  }
+
+  function seqWait(tile, win) {
+    const off = win - tile;
+    if (off === 1) return 'kanchan';
+    if (off === 0) return tile % 9 === 6 ? 'penchan' : 'ryanmen';
+    return tile % 9 === 0 ? 'penchan' : 'ryanmen';
+  }
+  // 和了の解釈を全部（面子の分け方 × 和了牌の位置）
+  function interpretations(hand) {
+    const list = [];
+    const c = toCounts(hand.concealed);
+    for (const d of decompose(c, 4 - hand.melds.length)) {
+      if (d.pair === hand.win) list.push({ type: 'std', pair: d.pair, sets: d.sets, winIdx: -1, wait: 'tanki' });
+      d.sets.forEach((s, j) => {
+        if (s.kind === 'trip' && s.tile === hand.win) list.push({ type: 'std', pair: d.pair, sets: d.sets, winIdx: j, wait: 'shanpon' });
+        if (s.kind === 'seq' && hand.win >= s.tile && hand.win <= s.tile + 2) list.push({ type: 'std', pair: d.pair, sets: d.sets, winIdx: j, wait: seqWait(s.tile, hand.win) });
+      });
+    }
+    if (hand.melds.length === 0) {
+      if (isChiitoi(c)) list.push({ type: 'chiitoi', pairs: c.map((n, t) => n === 2 ? t : -1).filter(t => t >= 0), wait: 'tanki' });
+      if (isKokushi(c)) list.push({ type: 'kokushi', wait: c[hand.win] === 2 ? 'kokushi13' : 'tanki' });
+    }
+    return list;
+  }
+
+  const ceil100 = x => Math.ceil(x / 100) * 100;
+  const ceil10 = x => Math.ceil(x / 10) * 10;
+
+  function evaluate(hand, it) {
+    const dealer = hand.seat === 27;
+    const melds = hand.melds.map(m => Object.assign({ tile: Math.min(...m.tiles) }, m));
+    const menzen = melds.every(m => m.type === 'ankan');
+    const yakuhaiPair = t => t >= 31 || t === hand.seat || t === hand.round;
+    const groups = [], allTiles = [];
+    if (it.type === 'std') {
+      it.sets.forEach((s, j) => {
+        const ronTrip = s.kind === 'trip' && j === it.winIdx && !hand.tsumo;  // ロンで完成した刻子は明刻
+        groups.push({ kind: s.kind, tile: s.tile, closed: !ronTrip, kan: false, ronTrip });
+      });
+      melds.forEach(m => groups.push({ kind: m.type === 'chi' ? 'seq' : 'trip', tile: m.tile, closed: m.type === 'ankan', kan: m.type === 'minkan' || m.type === 'ankan', meld: true }));
+      groups.forEach(g => { if (g.kind === 'seq') allTiles.push(g.tile, g.tile + 1, g.tile + 2); else allTiles.push(g.tile, g.tile, g.tile); });
+      allTiles.push(it.pair, it.pair);
+    } else allTiles.push(...hand.concealed);
+
+    const all = f => allTiles.every(f), has = f => allTiles.some(f);
+    const suits = new Set(allTiles.filter(t => !isHonor(t)).map(suitOf));
+    const trips = groups.filter(g => g.kind === 'trip'), seqs = groups.filter(g => g.kind === 'seq');
+    const closedTrips = trips.filter(g => g.closed).length;
+    const kans = groups.filter(g => g.kan).length;
+    const hasTrip = t => trips.some(g => g.tile === t);
+    const windTrips = [27, 28, 29, 30].filter(hasTrip).length;
+    const ids = [], ym = [];
+
+    // 役満
+    if (it.type === 'kokushi') ym.push('kokushi');
+    if (all(isHonor)) ym.push('tsuuiisou');
+    if (all(t => GREEN.has(t))) ym.push('ryuuiisou');
+    if (all(isTerm)) ym.push('chinroutou');
+    if (it.type === 'std') {
+      if ([31, 32, 33].every(hasTrip)) ym.push('daisangen');
+      if (closedTrips === 4) ym.push('suuankou');
+      if (windTrips === 4) ym.push('daisuushii');
+      else if (windTrips === 3 && it.pair >= 27 && it.pair <= 30) ym.push('shousuushii');
+      if (kans === 4) ym.push('suukantsu');
+      if (melds.length === 0 && suits.size === 1 && !has(isHonor)) {
+        const cn = Array(10).fill(0); allTiles.forEach(t => cn[numOf(t)]++);
+        if (cn[1] >= 3 && cn[9] >= 3 && [2, 3, 4, 5, 6, 7, 8].every(k => cn[k] >= 1)) ym.push('chuuren');
+      }
+    }
+    if (hand.tenhou) ym.push('tenhou');
+    if (hand.chiihou) ym.push('chiihou');
+
+    // 通常役
+    if (menzen && hand.doubleRiichi) ids.push('doubleRiichi');
+    else if (menzen && hand.riichi) ids.push('riichi');
+    if (menzen && (hand.riichi || hand.doubleRiichi) && hand.ippatsu) ids.push('ippatsu');
+    if (menzen && hand.tsumo) ids.push('tsumo');
+    if (hand.haitei && hand.tsumo) ids.push('haitei');
+    if (hand.houtei && !hand.tsumo) ids.push('houtei');
+    if (hand.rinshan && hand.tsumo) ids.push('rinshan');
+    if (hand.chankan && !hand.tsumo) ids.push('chankan');
+    let pinfu = false;
+    if (it.type === 'chiitoi') ids.push('chiitoi');
+    if (it.type === 'std') {
+      pinfu = menzen && seqs.length === 4 && !yakuhaiPair(it.pair) && it.wait === 'ryanmen';
+      if (pinfu) ids.push('pinfu');
+      if (menzen) {
+        const cnt = {}; seqs.forEach(g => cnt[g.tile] = (cnt[g.tile] || 0) + 1);
+        const pk = Object.values(cnt).reduce((a, n) => a + Math.floor(n / 2), 0);
+        if (pk >= 2) ids.push('ryanpeikou'); else if (pk === 1) ids.push('iipeikou');
+      }
+      if (hasTrip(31)) ids.push('haku');
+      if (hasTrip(32)) ids.push('hatsu');
+      if (hasTrip(33)) ids.push('chun');
+      if (hasTrip(hand.round)) ids.push('bakaze');
+      if (hasTrip(hand.seat)) ids.push('jikaze');
+      const starts = seqs.map(g => g.tile);
+      for (let n = 0; n < 7; n++) if ([0, 9, 18].every(b => starts.includes(b + n))) { ids.push('sanshoku'); break; }
+      for (const b of [0, 9, 18]) if ([0, 3, 6].every(k => starts.includes(b + k))) { ids.push('ittsu'); break; }
+      const grpYao = g => g.kind === 'seq' ? (g.tile % 9 === 0 || g.tile % 9 === 6) : isYao(g.tile);
+      if (seqs.length > 0 && groups.every(grpYao) && isYao(it.pair)) ids.push(has(isHonor) ? 'chanta' : 'junchan');
+      if (trips.length === 4) ids.push('toitoi');
+      if (closedTrips === 3) ids.push('sanankou');
+      for (let n = 0; n < 9; n++) if ([0, 9, 18].every(b => hasTrip(b + n))) { ids.push('doukou'); break; }
+      if (kans === 3) ids.push('sankantsu');
+      if ([31, 32, 33].filter(hasTrip).length === 2 && it.pair >= 31) ids.push('shousangen');
+    }
+    if (all(t => !isYao(t))) ids.push('tanyao');
+    if (all(isYao) && has(isHonor) && !all(isHonor)) ids.push('honroutou');
+    if (suits.size === 1) ids.push(has(isHonor) ? 'honitsu' : 'chinitsu');
+
+    const yaku = ids.map(id => ({ id, name: YAKU[id].name, han: menzen ? YAKU[id].han : YAKU[id].open })).filter(y => y.han > 0);
+    const yakuman = ym.map(id => ({ id, name: YAKU[id].name, ym: 1 }));
+    const isYakuman = yakuman.length > 0;
+
+    // 符
+    const fuItems = []; let fu, fuRaw, fuNote = '';
+    if (it.type === 'chiitoi') { fu = fuRaw = 25; fuItems.push(['七対子（25符固定）', 25]); }
+    else if (it.type === 'kokushi') { fu = fuRaw = 0; }
+    else if (pinfu && hand.tsumo) { fu = fuRaw = 20; fuItems.push(['平和ツモ（20符固定・ツモ符なし）', 20]); }
+    else {
+      fuItems.push(['副底', 20]);
+      if (menzen && !hand.tsumo) fuItems.push(['門前ロン', 10]);
+      if (hand.tsumo) fuItems.push(['ツモ', 2]);
+      trips.forEach(g => {
+        const yao = isYao(g.tile);
+        let f = yao ? 4 : 2; if (g.closed) f *= 2; if (g.kan) f *= 4;
+        const what = g.kan ? (g.closed ? '暗槓' : '明槓') : (g.closed ? '暗刻' : '明刻');
+        fuItems.push([(yao ? '么九牌' : '中張牌') + 'の' + what + '（' + tileName(g.tile) + '）' + (g.ronTrip ? '※ロンで完成したので明刻' : ''), f]);
+      });
+      if (yakuhaiPair(it.pair)) {
+        const dbl = it.pair === hand.seat && it.pair === hand.round;
+        fuItems.push(['役牌の雀頭（' + tileName(it.pair) + '）' + (dbl ? '※連風牌も2符' : ''), 2]);
+      }
+      if (['kanchan', 'penchan', 'tanki'].includes(it.wait)) fuItems.push([WAIT_NAME[it.wait] + '待ち', 2]);
+      fuRaw = fuItems.reduce((a, x) => a + x[1], 0);
+      fu = ceil10(fuRaw);
+      if (!menzen && fuRaw === 20) { fu = 30; fuNote = '鳴いた平和形のロンは30符'; }
+    }
+
+    const dora = hand.dora || 0;
+    let han;
+    if (isYakuman) han = 13 * yakuman.length;
+    else { han = yaku.reduce((a, y) => a + y.han, 0); if (yaku.length) han += dora; }
+    const valid = isYakuman || yaku.length > 0;
+    const pay = payment(fu, han, dealer, hand.tsumo, isYakuman ? yakuman.length : 0);
+    return { type: it.type, it, wait: it.wait, waitName: WAIT_NAME[it.wait] || (it.wait === 'kokushi13' ? '13面' : ''),
+      yaku: isYakuman ? [] : yaku, yakuman, isYakuman, dora: valid && !isYakuman ? dora : 0,
+      han, fu, fuRaw, fuItems, fuNote, pinfu, menzen, dealer, pay, valid };
+  }
+
+  // いちばん点数の高い解釈を返す（役なしなら valid:false、和了形でなければ null）
+  function analyze(hand) {
+    let best = null, bestAny = null;
+    const better = (a, b) => !b || a.pay.total > b.pay.total || (a.pay.total === b.pay.total && (a.han > b.han || (a.han === b.han && a.fu > b.fu)));
+    for (const it of interpretations(hand)) {
+      const r = evaluate(hand, it);
+      if (better(r, bestAny)) bestAny = r;
+      if (r.valid && better(r, best)) best = r;
+    }
+    return best || (bestAny ? Object.assign({}, bestAny, { valid: false }) : null);
+  }
+
+  // ---------- 点数 ----------
+  function basicOf(fu, han, yakumanCount) {
+    if (yakumanCount) return { basic: 8000 * yakumanCount, limit: yakumanCount > 1 ? yakumanCount + '倍役満' : '役満' };
+    if (han >= 13) return { basic: 8000, limit: '数え役満' };
+    if (han >= 11) return { basic: 6000, limit: '三倍満' };
+    if (han >= 8) return { basic: 4000, limit: '倍満' };
+    if (han >= 6) return { basic: 3000, limit: '跳満' };
+    if (han >= 5) return { basic: 2000, limit: '満貫' };
+    const raw = fu * Math.pow(2, han + 2);
+    if (raw > 2000) return { basic: 2000, limit: '満貫', raw };
+    return { basic: raw, limit: null, raw };
+  }
+  // 返り値 text：ロン「7700点」／親ツモ「2600オール」／子ツモ「1300-2600」（子-親）
+  function payment(fu, han, dealer, tsumo, yakumanCount) {
+    const b = basicOf(fu, han, yakumanCount);
+    const r = { fu, han, dealer, tsumo, basic: b.basic, limit: b.limit, raw: b.raw };
+    if (!tsumo) { r.ron = ceil100(b.basic * (dealer ? 6 : 4)); r.total = r.ron; r.text = r.ron + '点'; }
+    else if (dealer) { r.all = ceil100(b.basic * 2); r.total = r.all * 3; r.text = r.all + 'オール'; }
+    else { r.ko = ceil100(b.basic); r.oya = ceil100(b.basic * 2); r.total = r.ko * 2 + r.oya; r.text = r.ko + '-' + r.oya; }
+    return r;
+  }
+  // 実戦で起こる符・翻の組み合わせか（早見表やクイズ用）
+  function comboExists(fu, han, tsumo) {
+    if (fu === 20) return tsumo && han >= 2;
+    if (fu === 25) return han >= 2 && (!tsumo || han >= 3);
+    return han >= 1;
+  }
+
+  // ---------- 乱数 ----------
+  // seed を渡すと再現できる乱数（デイリー問題など）
+  function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  let rand = Math.random;
+  const setRandom = f => { rand = f || Math.random; };
+  const rnd = n => Math.floor(rand() * n);
+  const pick = a => a[rnd(a.length)];
+  const wpick = items => { let s = items.reduce((a, x) => a + x[1], 0), r = rand() * s; for (const x of items) { r -= x[1]; if (r < 0) return x[0]; } return items[0][0]; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 136枚の山（個別ID）。kindOf(id) で種類
+  const makeWall = () => shuffle([...Array(136).keys()]);
+
+  // ---------- ランダムな和了手（クイズ用） ----------
+  // theme: free tanyao pinfu yakuhai toitoi chiitoi chanta honitsu chinitsu sanshoku ittsu daisangen suuankou
+  function tryGen(theme) {
+    const c = Array(34).fill(0), groups = []; let pair = -1;
+    const canSeq = t => t < 27 && t % 9 <= 6 && c[t] < 4 && c[t + 1] < 4 && c[t + 2] < 4;
+    const canTrip = t => c[t] <= 1;
+    const addSeq = t => { c[t]++; c[t + 1]++; c[t + 2]++; groups.push({ kind: 'seq', tile: t }); };
+    const addTrip = t => { c[t] += 3; groups.push({ kind: 'trip', tile: t }); };
+    const ALL = [...Array(34).keys()], simple = ALL.filter(t => !isYao(t));
+    let seqPool = ALL.filter(t => t < 27 && t % 9 <= 6), tripPool = ALL, pairPool = ALL, seqRate = 0.65;
+    const suit = rnd(3);
+    if (theme === 'tanyao') { seqPool = seqPool.filter(t => t % 9 >= 1 && t % 9 <= 5); tripPool = simple; pairPool = simple; }
+    if (theme === 'honitsu') { const ok = t => t >= 27 || suitOf(t) === suit; seqPool = seqPool.filter(ok); tripPool = ALL.filter(ok); pairPool = tripPool; }
+    if (theme === 'chinitsu') { const ok = t => t < 27 && suitOf(t) === suit; seqPool = seqPool.filter(ok); tripPool = ALL.filter(ok); pairPool = tripPool; seqRate = 0.75; }
+    if (theme === 'chanta') { seqPool = seqPool.filter(t => t % 9 === 0 || t % 9 === 6); tripPool = ALL.filter(isYao); pairPool = tripPool; }
+    if (theme === 'toitoi' || theme === 'suuankou') seqRate = 0;
+    if (theme === 'pinfu') { seqRate = 1; pairPool = ALL.filter(t => t < 27); }
+    if (theme === 'yakuhai') { const t = pick([31, 32, 33, 31, 32, 33, 27, 28]); addTrip(t); }
+    if (theme === 'daisangen') [31, 32, 33].forEach(addTrip);
+    if (theme === 'sanshoku') { const n = rnd(7); [0, 1, 2].forEach(s => addSeq(s * 9 + n)); }
+    if (theme === 'ittsu') [0, 3, 6].forEach(n => addSeq(suit * 9 + n));
+    if (theme === 'chiitoi') return { chiitoi: shuffle(ALL).slice(0, 7) };
+    let guard = 0;
+    while (groups.length < 4 && guard++ < 60) {
+      if (rand() < seqRate) { const t = pick(seqPool); if (canSeq(t)) addSeq(t); }
+      else { const t = pick(tripPool); if (canTrip(t)) addTrip(t); }
+    }
+    if (groups.length < 4) return null;
+    guard = 0;
+    while (pair < 0 && guard++ < 60) { const t = pick(pairPool); if (c[t] <= 2) { pair = t; c[t] += 2; } }
+    if (pair < 0) return null;
+    return { groups, pair, c };
+  }
+  function buildHand(theme, opts) {
+    const g = tryGen(theme);
+    if (!g) return null;
+    const hand = { concealed: [], melds: [], win: -1, tsumo: theme === 'suuankou' || rand() < 0.45, round: rand() < 0.7 ? 27 : 28, seat: 27 + rnd(4), riichi: false, dora: 0 };
+    if (g.chiitoi) { g.chiitoi.forEach(t => hand.concealed.push(t, t)); hand.win = pick(g.chiitoi); }
+    else {
+      const menzenOnly = ['pinfu', 'suuankou'].includes(theme);
+      const slots = g.groups.map((x, i) => i);
+      const winSlot = rand() < 0.18 ? 'pair' : pick(slots);
+      const nOpen = opts.allowOpen && !menzenOnly ? wpick([[0, 50], [1, 25], [2, 17], [3, 8]]) : 0;
+      const openSet = new Set(shuffle(slots.filter(i => i !== winSlot)).slice(0, nOpen));
+      g.groups.forEach((grp, i) => {
+        const t = grp.tile;
+        if (openSet.has(i)) {
+          if (grp.kind === 'seq') { const called = t + rnd(3); hand.melds.push({ type: 'chi', tile: t, tiles: [called, ...[t, t + 1, t + 2].filter(x => x !== called)], side: 0 }); }
+          else if (g.c[t] === 3 && rand() < 0.18) { g.c[t]++; hand.melds.push({ type: 'minkan', tile: t, tiles: [t, t, t, t], side: pick([0, 1, 3]) }); }
+          else hand.melds.push({ type: 'pon', tile: t, tiles: [t, t, t], side: rnd(3) });
+        } else if (grp.kind === 'trip' && i !== winSlot && g.c[t] === 3 && rand() < 0.1) {
+          g.c[t]++; hand.melds.push({ type: 'ankan', tile: t, tiles: [t, t, t, t] });
+        } else if (grp.kind === 'seq') hand.concealed.push(t, t + 1, t + 2);
+        else hand.concealed.push(t, t, t);
+      });
+      hand.concealed.push(g.pair, g.pair);
+      if (winSlot === 'pair') hand.win = g.pair;
+      else { const grp = g.groups[winSlot]; hand.win = grp.kind === 'seq' ? grp.tile + rnd(3) : grp.tile; }
+    }
+    hand.concealed.sort((a, b) => a - b);
+    const menzen = hand.melds.every(m => m.type === 'ankan');
+    if (menzen) hand.riichi = rand() < 0.55;
+    hand.dora = opts.dora ? wpick([[0, 45], [1, 30], [2, 17], [3, 8]]) : 0;
+    let res = analyze(hand);
+    if (res && !res.valid && menzen) { hand.riichi = true; res = analyze(hand); }
+    if (!res || !res.valid) return null;
+    return { hand, res, theme };
+  }
+  const DEFAULT_THEMES = [['free', 22], ['tanyao', 14], ['pinfu', 12], ['yakuhai', 14], ['toitoi', 6], ['chiitoi', 7], ['chanta', 6], ['honitsu', 8], ['chinitsu', 3], ['sanshoku', 4], ['ittsu', 4], ['daisangen', 1], ['suuankou', 1]];
+  // opts: { themes: [[theme, weight]...], allowOpen: true, dora: false }
+  function genHand(opts = {}) {
+    const o = Object.assign({ themes: DEFAULT_THEMES, allowOpen: true, dora: false }, opts);
+    for (let i = 0; i < 400; i++) { const r = buildHand(wpick(o.themes), o); if (r) return r; }
+    throw new Error('hand generation failed');
+  }
+
+  const MJ = {
+    HONOR, KNUM, SUIT, YAOCHU, FU_LIST, YAKU, WAIT_NAME,
+    isHonor, suitOf, numOf, isTerm, isYao, tileName, kindOf, isRed, doraOf, sortTiles,
+    parse, toStr, toCounts, countsToKinds,
+    decompose, isChiitoi, isKokushi, isAgari, shanten, waits,
+    makeHand, interpretations, analyze, basicOf, payment, comboExists,
+    mulberry32, setRandom, rnd, pick, wpick, shuffle, makeWall, genHand,
+  };
+  if (typeof module === 'object' && module.exports) module.exports = MJ;
+  else root.MJ = MJ;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script data-mj="tiles">
+/* mahjong-kit tiles.js — 麻雀牌の SVG 描画（依存なし、DESIGN.md 準拠）
+ * 使い方：
+ *   Tiles.injectCSS()                         // 牌用の CSS を <head> に1回入れる（自前で書くなら不要）
+ *   Tiles.svg(kind)                           // 立て牌
+ *   Tiles.svg(kind, { side: true })           // 横向き（鳴いた牌）
+ *   Tiles.svg(kind, { back: true })           // 伏せ牌
+ *   Tiles.svg(kind, { red: true })            // 赤五（五萬・五筒・五索のみ意味がある）
+ *   Tiles.row([kind...])                      // 牌を横に並べた <div class="grp">
+ *   Tiles.meld({ type:'pon', tiles:[...], side:1 })   // 副露（chi/pon/minkan/ankan）
+ *   Tiles.hand(hand)                          // engine.js の hand（concealed/melds/win/tsumo）をまるごと
+ * 牌の大きさは CSS 変数 --tw（立て牌の幅）で変える。色は --tile-* / --pin-* トークン。
+ */
+(function (root) {
+  'use strict';
+  const HONOR = ['東', '南', '西', '北', '白', '發', '中'];
+  const KNUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const SUIT = ['萬', '筒', '索'];
+  const nameOf = t => t >= 27 ? HONOR[t - 27] : KNUM[t % 9] + SUIT[Math.floor(t / 9)];
+
+  const PIN = {
+    2: [[15,10.5,6],[15,27,6]], 3: [[8,8,4.8],[15,18.5,4.8],[22,29,4.8]],
+    4: [[9,11,5],[21,11,5],[9,26,5],[21,26,5]], 5: [[8.5,9,4.3],[21.5,9,4.3],[15,18.5,4.3],[8.5,28,4.3],[21.5,28,4.3]],
+    6: [[9.5,7,4.2],[20.5,7,4.2],[9.5,18.5,4.2],[20.5,18.5,4.2],[9.5,30,4.2],[20.5,30,4.2]],
+    7: [[7,6,3.5],[15,10,3.5],[23,14,3.5],[10,22.5,3.7],[20,22.5,3.7],[10,31,3.7],[20,31,3.7]],
+    8: [[10,5.5,3.7],[20,5.5,3.7],[10,14,3.7],[20,14,3.7],[10,23,3.7],[20,23,3.7],[10,31.5,3.7],[20,31.5,3.7]],
+    9: [[7,7,3.7],[15,7,3.7],[23,7,3.7],[7,18.5,3.7],[15,18.5,3.7],[23,18.5,3.7],[7,30,3.7],[15,30,3.7],[23,30,3.7]]
+  };
+  const PINC = { 2:'gb', 3:'brg', 4:'bggb', 5:'bgrgb', 6:'ggrrrr', 7:'gggrrrr', 8:'bbbbbbbb', 9:'bbbrrrggg' };
+  const SOU = {
+    2: [[15,10],[15,27]], 3: [[15,10],[9,27],[21,27]], 4: [[10,10],[20,10],[10,27],[20,27]],
+    5: [[8,10],[22,10],[15,18.5],[8,27],[22,27]], 6: [[7,10],[15,10],[23,10],[7,27],[15,27],[23,27]],
+    7: [[15,6.5],[7,19],[15,19],[23,19],[7,30.5],[15,30.5],[23,30.5]],
+    8: [[6,10],[12,10],[18,10],[24,10],[6,27],[12,27],[18,27],[24,27]],
+    9: [[7,7],[15,7],[23,7],[7,18.5],[15,18.5],[23,18.5],[7,30],[15,30],[23,30]]
+  };
+  const SOUR = { 5:[2], 7:[0], 9:[1,4,7] };
+
+  // 30×37 の表面に描く絵柄
+  function art(t, red) {
+    if (t >= 27) {
+      const h = t - 27;
+      if (h === 4) return '<rect x="7.5" y="7" width="15" height="23" rx="1.5" fill="none" class="sb-b" stroke-width="1.8"/><rect x="10.3" y="9.8" width="9.4" height="17.4" rx="1" fill="none" class="sb-b" stroke-width=".7"/>';
+      const cls = h === 5 ? 'fb-g' : h === 6 ? 'fb-r' : 'fb-k';
+      return `<text x="15" y="26" text-anchor="middle" font-size="19" class="${cls} tk">${HONOR[h]}</text>`;
+    }
+    const s = Math.floor(t / 9), n = t % 9 + 1;
+    if (s === 0) return `<text x="15" y="15.5" text-anchor="middle" font-size="12.5" class="${red ? 'fb-r' : 'fb-k'} tk">${KNUM[n-1]}</text><text x="15" y="32.5" text-anchor="middle" font-size="13.5" class="fb-r tk">萬</text>`;
+    if (s === 1) {
+      if (n === 1) return '<circle cx="15" cy="18.5" r="10.5" fill="none" class="sb-g" stroke-width="2.2"/><circle cx="15" cy="18.5" r="6.8" fill="none" class="sb-r" stroke-width="1.8"/><circle cx="15" cy="18.5" r="3.2" class="fb-b"/>';
+      const col = red ? 'r'.repeat(n) : PINC[n];
+      return PIN[n].map(([x,y,r],i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" class="sb-${col[i]}" stroke-width="${(r*.38).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${(r*.36).toFixed(2)}" class="fb-${col[i]}"/>`).join('');
+    }
+    if (n === 1) return '<path d="M15 12c5 0 8 5 7 11-1 5-4 8-7 8s-6-3-7-8c-1-6 2-11 7-11z" class="fb-g"/><circle cx="15" cy="9" r="3.6" class="fb-r"/><circle cx="16.2" cy="8.4" r=".9" class="tf" stroke="none"/><path d="M10 30l-3 4.5M15 31v4.5M20 30l3 4.5" class="sb-g" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 19q3 4 6 0" class="sb-r" stroke-width="1" fill="none"/>';
+    const h = n === 7 || n === 9 ? 8 : 10;
+    return SOU[n].map(([x,y],i) => { const c = red || (SOUR[n]||[]).includes(i) ? 'r' : 'g'; return `<rect x="${x-1.6}" y="${y-h/2}" width="3.2" height="${h}" rx="1.6" class="fb-${c}"/><line x1="${x-1.6}" x2="${x+1.6}" y1="${y}" y2="${y}" class="tf" stroke-width=".8" style="stroke:var(--tile-face)"/>`; }).join('');
+  }
+
+  // o: { side, back, red, cls, label }
+  function svg(t, o = {}) {
+    const name = o.label || (o.back ? '伏せた牌' : (o.red ? '赤' : '') + nameOf(t) + (o.side ? '（横向き）' : ''));
+    const extra = o.cls ? ' ' + o.cls : '';
+    if (o.side) return `<svg class="t side${extra}" viewBox="0 0 40 33" role="img" aria-label="${name}"><rect width="40" height="33" rx="4" class="te"/><rect width="40" height="30" rx="4" class="${o.back ? 'tb' : 'tf'}"/>${o.back ? '' : `<g transform="translate(1.5,30) rotate(-90)">${art(t, o.red)}</g>`}</svg>`;
+    return `<svg class="t${extra}" viewBox="0 0 30 40" role="img" aria-label="${name}"><rect width="30" height="40" rx="4" class="te"/><rect width="30" height="37" rx="4" class="${o.back ? 'tb' : 'tf'}"/>${o.back ? '' : art(t, o.red)}</svg>`;
+  }
+  const row = (tiles, o) => `<div class="grp">${tiles.map(t => svg(t, o)).join('')}</div>`;
+  const MELD_LABEL = { chi: 'チー', pon: 'ポン', minkan: '明槓', ankan: '暗槓' };
+  function meld(m) {
+    const parts = m.type === 'ankan'
+      ? m.tiles.map((t, i) => svg(t, { back: i === 0 || i === 3 }))
+      : m.tiles.map((t, i) => svg(t, { side: i === m.side }));
+    const label = MELD_LABEL[m.type] || '';
+    return `<div class="grp" title="${label}" aria-label="${label}">${parts.join('')}</div>`;
+  }
+  // engine.js の hand を描く。和了牌は右に離して「ツモ／ロン」ラベル付き。win を省くと手牌だけ
+  function hand(h, o = {}) {
+    const rest = h.concealed.slice();
+    if (h.win != null && h.win >= 0) rest.splice(rest.indexOf(h.win), 1);
+    let html = `<div class="hand"><div class="grp">${rest.map(t => svg(t)).join('')}</div>`;
+    if (h.win != null && h.win >= 0) html += `<div class="wintile"><span class="lab">${o.winLabel || (h.tsumo ? 'ツモ' : 'ロン')}</span>${svg(h.win)}</div>`;
+    html += '</div>';
+    if (h.melds && h.melds.length) html += `<div class="handlab">鳴いた面子・槓子</div><div class="melds">${h.melds.map(meld).join('')}</div>`;
+    return html;
+  }
+
+  const CSS = `
+.t{width:var(--tw,30px);height:calc(var(--tw,30px) * 4 / 3);flex:none;display:block}
+.t.side{width:calc(var(--tw,30px) * 4 / 3);height:calc(var(--tw,30px) * 1.1)}
+.tf{fill:var(--tile-face,#FBF8EF);stroke:var(--tile-edge,#D8CFB6);stroke-width:.6}
+.te{fill:var(--tile-edge,#D8CFB6)}
+.tb{fill:var(--tile-back,#2F7D5E)}
+.fb-b{fill:var(--pin-blue,#1F4F9C)}.fb-g{fill:var(--pin-green,#2C7A3F)}.fb-r{fill:var(--pin-red,#C0392B)}.fb-k{fill:var(--tile-ink,#1B1B1B)}
+.sb-b{stroke:var(--pin-blue,#1F4F9C)}.sb-g{stroke:var(--pin-green,#2C7A3F)}.sb-r{stroke:var(--pin-red,#C0392B)}
+.tk{font-family:var(--font-tile,"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif);font-weight:700}
+.hand{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 8px}
+.grp{display:flex;align-items:flex-end;gap:1px;flex:none}
+.wintile{display:flex;flex-direction:column;align-items:center;gap:2px;margin-left:4px}
+.wintile .lab{font-size:10px;font-weight:800;color:var(--accent,#D9452B);letter-spacing:.05em;line-height:1}
+.wintile .t{filter:drop-shadow(0 0 2px var(--accent,#D9452B))}
+.handlab{font-size:11px;font-weight:700;color:var(--muted,#5C6E66);margin-top:6px}
+.melds{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+`;
+  function injectCSS() {
+    if (typeof document === 'undefined' || document.getElementById('mj-tiles-css')) return;
+    const st = document.createElement('style'); st.id = 'mj-tiles-css'; st.textContent = CSS; document.head.appendChild(st);
+  }
+
+  const Tiles = { svg, art, row, meld, hand, injectCSS, CSS, nameOf };
+  if (typeof module === 'object' && module.exports) module.exports = Tiles;
+  else root.Tiles = Tiles;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// ===================== 牌の基本 =====================
+// 牌の属性・名前・ドラは mahjong-kit の MJ を使う（numOf は字牌で 0 になるが、この画面では字牌に使っていない）
+const { isHonor, numOf, suitOf, tileName, doraOf, toCounts } = MJ;
+
+// ---- SVG（描画は mahjong-kit の Tiles.svg。ここは名前ラベル付きの包みだけ） ----
+const tileSVG = (t, o={}) => Tiles.svg(t, o);
+function tileHTML(t, o={}){
+  const nm = o.back ? '' : tileName(t);
+  return `<span class="tile${o.side?' side':''}">${tileSVG(t,o)}<span class="nm">${nm||'&nbsp;'}</span></span>`;
+}
+// 記法: "123m 456p 11z"  ^=次の牌を横向き  ?=伏せ牌  スペース=すき間（この画面だけの図用の記法。1枚ずつ MJ.parse で牌にする）
+function parseTiles(str){
+  const out=[]; let buf=[]; let side=false;
+  for (const ch of str){
+    if (ch===' '){ out.push({gap:true}); continue; }
+    if (ch==='^'){ side=true; continue; }
+    if (ch==='?'){ buf.push({back:true,side}); side=false; continue; }
+    if ('mpsz'.includes(ch)){
+      for (const b of buf) out.push(b.back ? {t:0,back:true,side:b.side} : {t:MJ.parse(b.d+ch)[0],side:b.side});
+      buf=[]; continue;
+    }
+    buf.push({d:ch,side}); side=false;
+  }
+  return out;
+}
+function T(str, cls=''){
+  return `<span class="tiles ${cls}">${parseTiles(str).map(x=>x.gap?'<span class="gap"></span>':tileHTML(x.t,x)).join('')}</span>`;
+}
+function tilesFromIds(ids, cls=''){ return `<span class="tiles ${cls}">${ids.map(t=>tileHTML(t)).join('')}</span>`; }
+
+// ===================== 和了・テンパイ判定（mahjong-kit の MJ を使う） =====================
+function agariKind(c){
+  if (c.reduce((a,b)=>a+b,0)!==14) return null;
+  if (MJ.decompose(c).length) return 'standard';
+  if (MJ.isChiitoi(c)) return 'chiitoi';
+  if (MJ.isKokushi(c)) return 'kokushi';
+  return null;
+}
+// 13枚 → 待ち牌の一覧。blocked＝手の中に4枚そろっていて待ちにならない牌（練習の出題から外すのに使う）
+function waitsOf(ids){
+  const c=toCounts(ids), blocked=[];
+  for (let t=0;t<34;t++) if (c[t]===4){ c[t]++; if (agariKind(c)) blocked.push(t); c[t]--; }
+  return {waits:MJ.waits(c), blocked};
+}
+// 面子 needSets 個（needPair なら＋雀頭）への分け方を1つ返す（[{k:'seq'|'trip'|'pair', t}]、雀頭が先頭）
+// MJ.decompose は雀頭つきの分解しか返さないので、雀頭なしのときは手にない字牌2枚を仮の雀頭として足して分ける
+function decompose(c, needSets, needPair){
+  let pair=-1, cc=c;
+  if (!needPair){
+    pair=[27,28,29,30,31,32,33].find(t=>c[t]===0);
+    if (pair===undefined) return null;
+    cc=c.slice(); cc[pair]=2;
+  }
+  const d=MJ.decompose(cc, needSets).find(x=>pair<0 || x.pair===pair);
+  if (!d) return null;
+  const sets=d.sets.map(s=>({k:s.kind, t:s.tile}));
+  return needPair ? [{k:'pair',t:d.pair}, ...sets] : sets;
+}
+function groupTiles(g){ return g.k==='seq' ? [g.t,g.t+1,g.t+2] : g.k==='trip' ? [g.t,g.t,g.t] : [g.t,g.t]; }
+// 順子・刻子・雀頭の判定（タップで組む練習用）
+function judgeGroup(ids){
+  const s=[...ids].sort((a,b)=>a-b);
+  if (s.length===2) return s[0]===s[1] ? 'pair' : null;
+  if (s.length===3){
+    if (s[0]===s[1] && s[1]===s[2]) return 'trip';
+    if (!isHonor(s[0]) && suitOf(s[0])===suitOf(s[2]) && s[1]===s[0]+1 && s[2]===s[0]+2) return 'seq';
+  }
+  return null;
+}
+// ランダムな和了形（14枚）
+function randomWinningHand(rng=Math.random){
+  for (let tries=0; tries<200; tries++){
+    const c=new Array(34).fill(0);
+    const suits = [0,1,2].sort(()=>rng()-.5).slice(0, rng()<.35 ? 1 : 2);
+    const useHonor = rng()<.55;
+    const ids=[]; let ok=true;
+    const add = arr => { for(const t of arr){ if(++c[t]>4) ok=false; ids.push(t);} };
+    for (let i=0;i<4 && ok;i++){
+      if (useHonor && rng()<.18){ add(Array(3).fill(27+Math.floor(rng()*7))); continue; }
+      const s=suits[Math.floor(rng()*suits.length)];
+      if (rng()<.68){ const n=Math.floor(rng()*7); add([s*9+n,s*9+n+1,s*9+n+2]); }
+      else { const t=s*9+Math.floor(rng()*9); add([t,t,t]); }
+    }
+    let pairT = (useHonor && rng()<.3) ? 27+Math.floor(rng()*7) : suits[Math.floor(rng()*suits.length)]*9+Math.floor(rng()*9);
+    add([pairT,pairT]);
+    if (!ok) continue;
+    return ids.sort((a,b)=>a-b);
+  }
+  return [0,1,2,3,4,5,6,7,8,9,10,11,27,27];
+}
+function randomTenpai(rng=Math.random){
+  for (let i=0;i<300;i++){
+    const h=randomWinningHand(rng);
+    h.splice(Math.floor(rng()*14),1);
+    const w=waitsOf(h);
+    if (w.waits.length && !w.blocked.length) return h;
+  }
+  return null;
+}
+function randomNoten(rng=Math.random){
+  for (let i=0;i<300;i++){
+    const h=randomTenpai(rng); if(!h) continue;
+    const idx=Math.floor(rng()*13);
+    const c=toCounts(h);
+    const pool=[...new Set(h)].flatMap(t=>[t-2,t-1,t+1,t+2,t]).filter(t=>t>=0&&t<34);
+    const cand = rng()<.7 ? pool[Math.floor(rng()*pool.length)] : Math.floor(rng()*34);
+    if (cand===h[idx] || c[cand]>=4) continue;
+    const n=h.slice(); n[idx]=cand; n.sort((a,b)=>a-b);
+    const w=waitsOf(n);
+    if (!w.waits.length && !w.blocked.length) return n;
+  }
+  return null;
+}
+
+// ===================== レッスン内容 =====================
+const SEAT_SVG = (highlight) => `<svg class="seat" viewBox="0 0 240 200" role="img" aria-label="卓の座席図。下が東、右が南、上が西、左が北。順番は反時計回り">
+  <rect x="60" y="40" width="120" height="120" rx="10" fill="var(--felt)"/>
+  <path d="M150 140 A50 50 0 0 0 150 60" fill="none" stroke="var(--on-felt)" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M146 64 l6 -6 l2 9 z" fill="var(--on-felt)"/>
+  <text x="120" y="106" text-anchor="middle" font-size="12" fill="var(--on-felt)" font-weight="700">順番は反時計回り</text>
+  ${[['東',120,186,'あなた（親）'],['南',214,104,''],['西',120,26,''],['北',26,104,'']].map(([w,x,y,s])=>`
+  <circle cx="${x}" cy="${y-6}" r="16" fill="${highlight===w?'var(--accent)':'var(--surface)'}" stroke="var(--line)"/>
+  <text x="${x}" y="${y}" text-anchor="middle" font-size="16" font-weight="800" fill="${highlight===w?'#fff':'var(--ink)'}" font-family="var(--f-tile)">${w}</text>
+  ${s?`<text x="${x+44}" y="${y-2}" text-anchor="middle" font-size="10" fill="var(--muted)">${s}</text>`:''}`).join('')}
+</svg>`;
+
+const LESSONS = [
+{ id:'l1', title:'麻雀ってどんなゲーム？', sub:'4人・目的・1回の流れ',
+  sections:[
+   {h:'4人で遊ぶゲームです', body:`<p>麻雀は、ふつう<b>4人</b>で卓を囲んで遊びます。使う牌は全部で<b>136枚</b>です。</p><p>4人はそれぞれ「東・南・西・北」の席につきます。東の人を<b>親</b>、ほかの3人を<b>子</b>といいます。</p>`, fig:`${SEAT_SVG('東')}<div class="cap">順番は 東 → 南 → 西 → 北 の反時計回りに回ります。</div>`},
+   {h:'目的は「和了る」こと', body:`<p>手もとの牌を、決まった形にそろえることを<b>和了（あがり）</b>といいます。和了ると、ほかの人から点数（点棒）をもらえます。</p><p>何回か遊んで、最後に<b>持ち点がいちばん多い人</b>の勝ちです。</p>`},
+   {h:'1回の流れ', body:`<ul><li><b>配牌（はいぱい）</b>：最初に1人13枚ずつ牌を配ります（親は14枚から始めます）。</li><li><b>ツモ</b>：自分の番が来たら、山から1枚取ります。</li><li><b>打牌（だはい）</b>：いらない牌を1枚、自分の前に捨てます。</li></ul><p>ツモって捨てる、をくり返して、だれかが和了るか、山がなくなるまで続けます。</p>`,
+    fig:`${T('1m4m6m2p3p7p8p3s4s5s9s1z5z',`hand`)} ${T('7m','')}<div class="cap">13枚の手牌（左）に1枚ツモって14枚にし、1枚捨てて13枚にもどします。</div>`}
+  ],
+  quiz:[
+   {q:'麻雀はふつう何人で遊ぶ？', c:['2人','3人','4人','5人'], a:2, e:'ふつうは4人で遊びます。3人で遊ぶ「三人麻雀」もありますが、まずは4人の遊び方から覚えましょう。'},
+   {q:'自分の番にすることの順番として正しいのは？', c:['山から1枚取る → 1枚捨てる','1枚捨てる → 山から1枚取る','2枚取る → 2枚捨てる'], a:0, e:'山から1枚取る（ツモ）→ いらない牌を1枚捨てる（打牌）の順です。'},
+   {q:'最後に勝つのはどんな人？', c:['いちばん多く和了った人','持ち点がいちばん多い人','牌をいちばん多く捨てた人'], a:1, e:'和了った回数ではなく、最後の持ち点で順位が決まります。'}
+  ]},
+{ id:'l2', title:'牌の種類', sub:'数牌と字牌、それぞれ4枚ずつ',
+  sections:[
+   {h:'数牌（しゅうはい）：3種類 × 1〜9', body:`<p>数字のついた牌です。<b>萬子（マンズ）・筒子（ピンズ）・索子（ソーズ）</b>の3種類があり、それぞれ1から9まであります。</p>`,
+    fig:`<div class="figitem"><span class="lbl">萬子（マンズ）</span>${T('123456789m','sm')}</div><div class="figitem"><span class="lbl">筒子（ピンズ）</span>${T('123456789p','sm')}</div><div class="figitem"><span class="lbl">索子（ソーズ）</span>${T('123456789s','sm')}</div><div class="cap">1索は鳥の絵で描かれることが多いです。</div>`},
+   {h:'字牌（じはい）：風牌と三元牌', body:`<p>数字のない牌です。<b>風牌（かぜはい）</b>の東・南・西・北と、<b>三元牌（さんげんぱい）</b>の白・發・中の、全部で7種類です。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">風牌</span>${T('1234z')}</div><div class="figitem"><span class="lbl">三元牌</span>${T('567z')}</div></div><div class="cap">白は何も描かれていない（または枠だけの）牌です。</div>`},
+   {h:'どの牌も4枚ずつ', body:`<p>数牌が 3種類×9 = 27種類、字牌が7種類で、合わせて<b>34種類</b>。それぞれ<b>4枚ずつ</b>あるので、34×4＝<b>136枚</b>になります。</p><p>1と9の数牌と字牌をまとめて<b>么九牌（ヤオチューハイ）</b>、2〜8の数牌を<b>中張牌（チュンチャンパイ）</b>とよびます。役を覚えるときに出てくる言葉です。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">同じ牌が4枚</span>${T('5555p')}</div></div>`}
+  ],
+  quiz:[
+   {q:'この牌の種類は？', tiles:'7p', c:['萬子','筒子','索子','字牌'], a:1, e:'丸が描かれた牌は筒子（ピンズ）です。これは七筒です。'},
+   {q:'同じ牌は全部で何枚ある？', c:['1枚','2枚','3枚','4枚'], a:3, e:'どの牌も4枚ずつあります。'},
+   {q:'三元牌はどれ？', c:['東・南・西・北','白・發・中','1・9の数牌'], a:1, e:'白・發・中が三元牌、東・南・西・北が風牌です。'}
+  ]},
+{ id:'l3', title:'面子と雀頭', sub:'順子・刻子・槓子、雀頭',
+  sections:[
+   {h:'面子（メンツ）は3枚ひと組', body:`<p>和了りの形は、<b>面子</b>という牌の組み合わせでできています。面子には次の種類があります。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">順子（シュンツ）</span>${T('345m')}</div><div class="figitem"><span class="lbl">刻子（コーツ）</span>${T('777s')}</div><div class="figitem"><span class="lbl">槓子（カンツ）</span>${T('5555z')}</div></div>`},
+   {h:'順子：同じ種類の数字が3つ連続', body:`<p>同じ種類の数牌で、数字が3つ続いたものです。字牌では作れません。</p><p>9と1はつながりません。「8・9・1」は順子ではありません。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl tag-ok">○ 順子</span>${T('789p')}</div><div class="figitem"><span class="lbl tag-ng">× 種類がちがう</span>${T('3m4p5s')}</div><div class="figitem"><span class="lbl tag-ng">× 9と1はつながらない</span>${T('89p1p')}</div><div class="figitem"><span class="lbl tag-ng">× 字牌</span>${T('123z')}</div></div>`},
+   {h:'刻子・槓子：同じ牌が3枚・4枚', body:`<p>まったく同じ牌3枚が<b>刻子</b>、4枚が<b>槓子</b>です。槓子は「カン」と宣言して作る特別な面子で、1つの面子として数えます（くわしくは「鳴き」のレッスンで）。</p>`},
+   {h:'雀頭（ジャントウ）は2枚ひと組', body:`<p>同じ牌2枚の組を<b>雀頭</b>といいます。和了りの形には、雀頭が<b>1つ</b>必要です。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">雀頭</span>${T('22s')}</div><div class="figitem"><span class="lbl">雀頭</span>${T('66z')}</div></div>`}
+  ],
+  quiz:[
+   {q:'順子になっているのは？', c:['891萬','234索','東南西'], ct:['89m1m','234s','123z'], a:1, e:'同じ種類の数牌が3つ連続しているのは234索だけです。9と1はつながらず、字牌では順子を作れません。'},
+   {q:'この3枚は何という面子？', tiles:'444p', c:['順子','刻子','雀頭'], a:1, e:'同じ牌が3枚なので刻子です。'},
+   {q:'雀頭は何枚でできている？', c:['1枚','2枚','3枚','4枚'], a:1, e:'同じ牌2枚の組が雀頭です。'}
+  ]},
+{ id:'l4', title:'和了の形', sub:'4面子1雀頭、七対子、国士無双',
+  sections:[
+   {h:'基本は「4面子1雀頭」', body:`<p>面子を4つと雀頭を1つ。3×4＋2＝<b>14枚</b>で和了りの形になります。</p>`,
+    fig:`${T('234m 567p 999s 345s 77z','hand')}<div class="cap">順子・順子・刻子・順子 ＋ 雀頭（中）。これで14枚です。</div>`},
+   {h:'例外1：七対子（チートイツ）', body:`<p>2枚ずつの組（対子）を<b>7つ</b>そろえた形です。同じ牌4枚を2組として数えることは、ふつうはできません。</p>`,
+    fig:`${T('11m 55m 22p 88p 33s 66s 44z','hand')}`},
+   {h:'例外2：国士無双（コクシムソウ）', body:`<p>么九牌（1・9の数牌と字牌）13種類を1枚ずつ集め、そのどれか1つを2枚にした形です。とても高い役（役満）です。</p>`,
+    fig:`${T('19m 19p 19s 12345677z','hand')}<div class="cap">中が2枚になっている例です。</div>`}
+  ],
+  quiz:[
+   {q:'基本の和了りの形は？', c:['3面子2雀頭','4面子1雀頭','5面子'], a:1, e:'面子4つと雀頭1つの、合わせて14枚が基本の形です。'},
+   {q:'この手は和了りの形？', tiles:'123m 456m 789m 111p 9p', c:['和了りの形','まだ和了りではない'], a:1, e:'面子は4つありますが、9筒が1枚だけで雀頭がありません（13枚）。あと1枚、9筒が来ると和了りです。'},
+   {q:'七対子は何組の対子でできている？', c:['5組','6組','7組'], a:2, e:'2枚の組を7つそろえます。2×7＝14枚です。'}
+  ]},
+{ id:'l5', title:'テンパイと待ち', sub:'両面・嵌張・辺張・単騎・双碰',
+  sections:[
+   {h:'テンパイとは', body:`<p>あと<b>1枚</b>で和了れる状態を<b>テンパイ（聴牌）</b>といいます。その1枚のことを<b>待ち</b>といいます。テンパイしていない状態は<b>ノーテン</b>です。</p>`},
+   {h:'待ちの形', body:`<p>あと1枚で面子や雀頭ができる、その形によって名前があります。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">両面（リャンメン）</span>${T('34m')}<span class="small muted">2萬・5萬 待ち</span></div><div class="figitem"><span class="lbl">嵌張（カンチャン）</span>${T('46p')}<span class="small muted">5筒 待ち</span></div><div class="figitem"><span class="lbl">辺張（ペンチャン）</span>${T('12s')}<span class="small muted">3索 待ち</span></div><div class="figitem"><span class="lbl">単騎（タンキ）</span>${T('5z')}<span class="small muted">白 待ち</span></div><div class="figitem"><span class="lbl">双碰（シャンポン）</span>${T('22m 88p')}<span class="small muted">2萬・8筒 待ち</span></div></div>`},
+   {h:'待ちが多いほど和了りやすい', body:`<p>両面待ちは2種類（最大8枚）を待てますが、嵌張・辺張・単騎は1種類だけです。なるべく両面待ちを目指すと和了りやすくなります。</p><p>形によっては、3種類以上を待てることもあります。</p>`,
+    fig:`${T('23456m','')}<div class="cap">1萬・4萬・7萬の3種類で和了れる形（三面張）。</div>`}
+  ],
+  quiz:[
+   {q:'この形の待ちは？', tiles:'56s', c:['4索・7索','5索・6索','7索だけ'], a:0, e:'56索は両面待ちで、4索か7索が来ると順子になります。'},
+   {q:'この形は何待ち？', tiles:'79m', c:['両面','嵌張','辺張'], a:1, e:'真ん中の8萬を待つ形は嵌張（カンチャン）です。'},
+   {q:'89筒の形で待っている牌は？', tiles:'89p', c:['7筒','10筒','7筒と10筒'], a:0, e:'89のあとに10はないので、7筒だけを待つ辺張（ペンチャン）です。'}
+  ]},
+{ id:'l6', title:'鳴き', sub:'チー・ポン・カン',
+  sections:[
+   {h:'鳴きとは', body:`<p>ほかの人が捨てた牌をもらって、面子を作ることを<b>鳴き</b>といいます。もらった牌は<b>横向き</b>に置いて、手牌の右側にさらします。</p>`},
+   {h:'チー：順子を作る', body:`<p><b>左どなりの人（上家・カミチャ）</b>が捨てた牌だけをもらえます。順子を作るときに使います。</p>`,
+    fig:`<div class="figitem"><span class="lbl">4萬をチーして 345萬</span>${T('^435m')}</div>`},
+   {h:'ポン：刻子を作る', body:`<p>手の中に同じ牌が2枚あるとき、<b>だれが</b>捨てた牌でももらえます。ポンはチーより優先されます。</p>`,
+    fig:`<div class="figitem"><span class="lbl">中をポン（対面からもらった例）</span>${T('7^77z')}</div><div class="cap">だれからもらったかで、横向きにする位置が変わります（左の人→左、向かいの人→真ん中、右の人→右）。</div>`},
+   {h:'カン：槓子を作る', body:`<ul><li><b>明槓（ミンカン）</b>：同じ牌を3枚持っていて、だれかが4枚目を捨てたときにもらう。</li><li><b>暗槓（アンカン）</b>：自分で4枚そろえたとき。両はしを伏せて置きます。</li><li><b>加槓（カカン）</b>：ポンした刻子に、自分でツモった4枚目を加える。</li></ul><p>カンをしたら、王牌（ワンパイ）から1枚補充します（嶺上牌）。新しいドラ表示牌もめくります。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">明槓</span>${T('666^6p')}</div><div class="figitem"><span class="lbl">暗槓</span>${T('?22?s')}</div><div class="figitem"><span class="lbl">加槓</span>${T('8^88m')}<span class="small muted">実際は横向きの牌の上に4枚目を重ねます</span></div></div>`},
+   {h:'鳴くと「門前」ではなくなる', body:`<p>鳴かずに手を作っている状態を<b>門前（メンゼン）</b>といいます。チー・ポン・明槓・加槓をすると門前ではなくなり、<b>リーチができなくなります</b>。門前でないと使えない役もあります。</p><p>暗槓だけは、しても門前のままです。</p>`}
+  ],
+  quiz:[
+   {q:'チーできるのはだれが捨てた牌？', c:['だれの牌でもよい','左どなり（上家）の牌だけ','向かい（対面）の牌だけ'], a:1, e:'チーは上家（左どなり）の捨て牌からしかできません。'},
+   {q:'ポンをしたあと、リーチはできる？', c:['できる','できない'], a:1, e:'ポンをすると門前ではなくなるので、リーチはできません。'},
+   {q:'鳴いても門前のままなのは？', c:['チー','ポン','暗槓','明槓'], a:2, e:'自分だけで4枚そろえる暗槓は、門前のままです。'}
+  ]},
+{ id:'l7', title:'リーチ', sub:'条件と宣言のしかた',
+  sections:[
+   {h:'リーチとは', body:`<p>門前でテンパイしたときに「<b>リーチ</b>」と宣言すると、それだけで<b>役（1翻）</b>になります。初心者がいちばん使いやすい役です。</p>`},
+   {h:'リーチの条件', body:`<ul><li><b>門前</b>であること（暗槓はOK）</li><li><b>テンパイ</b>していること</li><li>持ち点が<b>1000点以上</b>あること</li><li>山にまだ牌が残っていること（残りが少ないとできないルールが一般的です）</li></ul>`},
+   {h:'宣言のしかた', body:`<ol style="margin:6px 0 0;padding-left:1.3em"><li>「リーチ」と声に出す</li><li>捨てる牌を<b>横向き</b>にして捨てる</li><li><b>1000点棒</b>を卓の真ん中に出す</li></ol><p>リーチしたあとは手牌を変えられません。ツモった牌が和了り牌でなければ、そのまま捨てます。</p>`,
+    fig:`<div class="figitem"><span class="lbl">捨て牌（リーチ宣言の牌は横向き）</span>${T('9m1z3p^2s7m')}</div>`},
+   {h:'リーチのいいところ', body:`<p>役がない手でも和了れるようになります。和了ったときは、<b>裏ドラ</b>（ドラのレッスンで説明）のチャンスもあります。</p><p>ただし、手を変えられないので、ほかの人の危ない牌も捨てなければならないことがあります。</p>`}
+  ],
+  quiz:[
+   {q:'リーチの条件でないものは？', c:['門前であること','テンパイしていること','ドラを持っていること','1000点以上持っていること'], a:2, e:'ドラはリーチの条件ではありません。'},
+   {q:'リーチのときに出す点棒は？', c:['100点','1000点','5000点'], a:1, e:'1000点棒を出します。この点棒は、次に和了った人がもらいます。'},
+   {q:'リーチしたあと、手牌を入れかえられる？', c:['自由に入れかえられる','入れかえられない'], a:1, e:'リーチ後は、和了り牌以外はツモった牌をそのまま捨てます。'}
+  ]},
+{ id:'l8', title:'役が必要なこと', sub:'役がないと和了れない',
+  sections:[
+   {h:'和了るには「役」が1つ以上必要', body:`<p>4面子1雀頭の形ができていても、<b>役</b>がないと和了れません。役は、決められた条件を満たした手のことです。</p><p>役の大きさは<b>翻（ハン）</b>で表し、翻が多いほど点数が高くなります。</p>`},
+   {h:'初心者がまず覚えたい役', body:`<table class="t"><tr><th>役</th><th>翻</th><th>かんたんな説明</th></tr>
+    <tr><td>立直（リーチ）</td><td>1</td><td>門前でテンパイして宣言する</td></tr>
+    <tr><td>門前清自摸和（ツモ）</td><td>1</td><td>門前で、自分でツモって和了る</td></tr>
+    <tr><td>断么九（タンヤオ）</td><td>1</td><td>2〜8の数牌だけで作る</td></tr>
+    <tr><td>役牌（ヤクハイ）</td><td>1</td><td>白・發・中、場風、自風の刻子</td></tr>
+    <tr><td>平和（ピンフ）</td><td>1</td><td>門前で、順子4つ・役牌でない雀頭・両面待ち</td></tr>
+    <tr><td>一盃口（イーペーコー）</td><td>1</td><td>門前で、同じ順子を2つ</td></tr>
+    <tr><td>七対子（チートイツ）</td><td>2</td><td>対子を7つ</td></tr>
+    <tr><td>対々和（トイトイ）</td><td>2</td><td>刻子4つ</td></tr>
+    <tr><td>混一色（ホンイツ）</td><td>3（鳴くと2）</td><td>1種類の数牌と字牌だけ</td></tr></table>
+    <p class="note">ほかの役は、あとで「役ガチャ＆役図鑑」でくわしく学べます。断么九を鳴いても使えるかどうかは、ルールによってちがうことがあります（使えるルールが一般的です）。</p>`},
+   {h:'役の例', body:`<p>下の手は2〜8の数牌だけでできているので、<b>断么九</b>で和了れます。</p>`,
+    fig:`${T('234m 666p 345s 678s 88m','hand')}`},
+   {h:'ドラは役ではない', body:`<p>ドラ（あとで説明）は点数を増やしてくれますが、<b>役ではありません</b>。ドラだけでは和了れないので注意しましょう。</p>`}
+  ],
+  quiz:[
+   {q:'4面子1雀頭がそろっていても、役がないと？', c:['和了れる','和了れない'], a:1, e:'役が1つ以上ないと和了れません。'},
+   {q:'この手で使える役は？', tiles:'345m 456p 678p 234s 55s', c:['断么九（タンヤオ）','役牌','対々和'], a:0, e:'すべて2〜8の数牌なので、断么九です。'},
+   {q:'ドラについて正しいのは？', c:['ドラは役の1つ','ドラは役ではない'], a:1, e:'ドラは点数を増やすものですが、役ではありません。'}
+  ]},
+{ id:'l9', title:'フリテン', sub:'ロンできないとき',
+  sections:[
+   {h:'フリテンとは', body:`<p>自分の待ち牌のどれかを、<b>自分で捨てている</b>状態を<b>フリテン</b>といいます。フリテンのときは、ほかの人の捨て牌で和了る<b>ロン</b>ができません。</p><p>自分でツモって和了る<b>ツモ和了り</b>はできます。</p>`,
+    fig:`<div class="figitem"><span class="lbl">手牌（2萬・5萬 待ち）</span>${T('34m 123p 678p 456s 99s','hand')}</div><div class="figitem"><span class="lbl">自分の捨て牌</span>${T('1z9p5m7s')}</div><div class="cap">5萬を自分で捨てているので、2萬が出てもロンできません。</div>`},
+   {h:'待ちのどれか1つでもダメ', body:`<p>2萬・5萬待ちで5萬を捨てていたら、2萬でもロンできません。待ちの<b>全部</b>が対象です。</p>`},
+   {h:'見のがしたときも', body:`<ul><li><b>同巡内フリテン</b>：和了れる牌が出たのにロンしなかったら、次に自分がツモるまでロンできません。</li><li><b>リーチ後の見のがし</b>：リーチしたあとに和了り牌を見のがすと、その局のあいだずっとロンできません。</li></ul>`}
+  ],
+  quiz:[
+   {q:'フリテンのときにできないのは？', c:['ツモ和了り','ロン','牌を捨てること'], a:1, e:'フリテンではロンができません。ツモ和了りはできます。'},
+   {q:'3萬・6萬待ちで、自分は6萬を捨てている。3萬が出たら？', c:['ロンできる','ロンできない'], a:1, e:'待ちのどれか1つでも捨てていればフリテンなので、3萬でもロンできません。'},
+   {q:'リーチ後に和了り牌を見のがすと？', c:['次の自分のツモまでロンできない','その局のあいだずっとロンできない','何も起きない'], a:1, e:'リーチ後の見のがしは、その局のあいだずっとフリテンになります。'}
+  ]},
+{ id:'l10', title:'ドラ', sub:'表示牌の次がドラ',
+  sections:[
+   {h:'ドラとは', body:`<p>持っていると点数が増える、ボーナスの牌です。1枚につき<b>1翻</b>増えます。ただし役ではありません。</p>`},
+   {h:'ドラ表示牌の「次」がドラ', body:`<p>山の決まった位置で表向きにする牌を<b>ドラ表示牌</b>といいます。ドラは表示牌そのものではなく、<b>その次の牌</b>です。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">表示牌</span>${T('3m')}</div><div class="figitem" style="align-self:center"><span class="lbl">→</span></div><div class="figitem"><span class="lbl">ドラ</span>${T('4m')}</div></div>`},
+   {h:'「次」のルール', body:`<ul><li>数牌：1→2→…→9→<b>1</b>（9の次は1にもどる）</li><li>風牌：東→南→西→北→<b>東</b></li><li>三元牌：白→發→中→<b>白</b></li></ul>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">9索 → 1索</span>${T('9s 1s')}</div><div class="figitem"><span class="lbl">北 → 東</span>${T('4z 1z')}</div><div class="figitem"><span class="lbl">中 → 白</span>${T('7z 5z')}</div></div>`},
+   {h:'ほかのドラ', body:`<ul><li><b>裏ドラ</b>：リーチして和了った人だけが、表示牌の下の牌も見られます。</li><li><b>カンドラ</b>：カンをするたびに、新しい表示牌がめくられます。</li><li><b>赤ドラ</b>：赤い5の牌を入れて、ドラとして数えるルールもあります（ルールによってちがうことがあります）。</li></ul>`}
+  ],
+  quiz:[
+   {q:'表示牌がこの牌のとき、ドラは？', tiles:'6p', c:['5筒','6筒','7筒'], ct:['5p','6p','7p'], a:2, e:'表示牌の次の牌がドラなので、7筒です。'},
+   {q:'表示牌が9萬のとき、ドラは？', tiles:'9m', c:['8萬','1萬','ドラなし'], ct:['8m','1m',null], a:1, e:'9の次は1にもどるので、1萬がドラです。'},
+   {q:'表示牌が中のとき、ドラは？', tiles:'7z', c:['白','發','東'], ct:['5z','6z','1z'], a:0, e:'三元牌は 白→發→中→白 の順なので、中の次は白です。'}
+  ]},
+{ id:'l11', title:'局の進み方', sub:'親と子、東場・南場、連荘',
+  sections:[
+   {h:'親と子', body:`<p>東の席の人が<b>親</b>です。親は和了ったときの点数が子の<b>1.5倍</b>になります。そのかわり、子がツモ和了りしたときは多めに払います。</p>`, fig:SEAT_SVG('東')},
+   {h:'局と場', body:`<p>1回の和了り（または流局）までを<b>局</b>といいます。親が1周する4局を「東1局・東2局・東3局・東4局」のように数え、これを<b>東場</b>といいます。そのあと同じように<b>南場</b>があります。</p>`},
+   {h:'半荘と東風戦', body:`<table class="t"><tr><th>遊び方</th><th>内容</th></tr><tr><td>半荘戦（ハンチャン）</td><td>東場＋南場（ふつう8局〜）</td></tr><tr><td>東風戦（トンプウ）</td><td>東場だけ（ふつう4局〜）</td></tr></table><p class="note">ふつうは半荘戦がよく遊ばれます。</p>`},
+   {h:'親の連荘（レンチャン）', body:`<p>親が和了ったときは、<b>同じ人がもう一度親</b>をします。これを<b>連荘</b>といいます。流局したときも、親がテンパイしていれば連荘になるルールが一般的です。</p><p>子が和了ったときなどは、親が右どなり（次の席）の人に移ります。</p><p class="note">連荘の条件は、ルールによってちがうことがあります。</p>`}
+  ],
+  quiz:[
+   {q:'親の席は？', c:['東','南','西','北'], a:0, e:'東の席の人が親です。'},
+   {q:'半荘戦は何をするまで？', c:['東場だけ','東場と南場','東南西北すべて'], a:1, e:'半荘戦は東場と南場の2つを行います。'},
+   {q:'親が和了ったら次の局は？', c:['同じ人がもう一度親','右どなりの人が親','左どなりの人が親'], a:0, e:'親が和了ると連荘になり、同じ人がもう一度親をします。'}
+  ]},
+{ id:'l12', title:'流局と点棒', sub:'流局、テンパイ料、持ち点',
+  sections:[
+   {h:'流局（りゅうきょく）', body:`<p>だれも和了らないまま山の牌がなくなる（王牌14枚を残して終わる）と、その局は<b>流局</b>になります。</p>`},
+   {h:'テンパイ料（ノーテン罰符）', body:`<p>流局したとき、ノーテンの人がテンパイの人に、<b>合計3000点</b>を払います。</p>`,
+    fig:`<table class="t"><tr><th>テンパイの人数</th><th>点数のやりとり</th></tr>
+    <tr><td>1人</td><td>ノーテン3人が1000点ずつ払う → テンパイの人は＋3000</td></tr>
+    <tr><td>2人</td><td>ノーテン2人が1500点ずつ払う → テンパイの人は＋1500ずつ</td></tr>
+    <tr><td>3人</td><td>ノーテン1人が3000点払う → テンパイの人は＋1000ずつ</td></tr>
+    <tr><td>0人・4人</td><td>やりとりなし</td></tr></table>`},
+   {h:'点棒の種類', body:`<p>点数は<b>点棒</b>でやりとりします。よく使うのは 100点・1000点・5000点・10000点 の4種類です。</p>`,
+    fig:`<div class="stack small" style="gap:6px">${[['10000点','var(--accent)'],['5000点','var(--gold)'],['1000点','var(--felt)'],['100点','var(--muted)']].map(([n,c])=>`<div class="row" style="gap:10px"><span style="display:inline-block;width:150px;max-width:50%;height:12px;border-radius:6px;background:var(--surface);border:1px solid var(--line);position:relative"><i style="position:absolute;left:50%;top:2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:${c}"></i></span><b>${n}</b></div>`).join('')}</div><div class="cap">点棒の模様はセットによってちがいます。</div>`},
+   {h:'最初の持ち点', body:`<p>最初の持ち点は<b>25000点</b>がよく使われます（30000点のルールもあります）。</p><p>例：10000点×1本、5000点×2本、1000点×4本、100点×10本 ＝ 25000点</p>`}
+  ],
+  quiz:[
+   {q:'流局でテンパイが1人のとき、その人がもらえるのは？', c:['1000点','1500点','3000点'], a:2, e:'ノーテンの3人から1000点ずつ、合計3000点です。'},
+   {q:'流局でテンパイが2人のとき、ノーテンの人は1人いくら払う？', c:['1000点','1500点','3000点'], a:1, e:'合計3000点を2人で分けるので、ノーテンの人は1500点ずつ払います。'},
+   {q:'よく使われる最初の持ち点は？', c:['10000点','25000点','100000点'], a:1, e:'25000点がよく使われます（30000点のルールもあります）。'}
+  ]},
+{ id:'l13', title:'用語とマナー', sub:'よく使う言葉、卓での心づかい',
+  sections:[
+   {h:'よく使う言葉', body:`<table class="t">
+    <tr><td><b>ツモ</b></td><td>自分で引いた牌で和了ること（山から取ることも）</td></tr>
+    <tr><td><b>ロン</b></td><td>ほかの人の捨て牌で和了ること</td></tr>
+    <tr><td><b>上家・対面・下家</b></td><td>左どなり・向かい・右どなりの人</td></tr>
+    <tr><td><b>河（ホー）</b></td><td>捨て牌を並べる場所</td></tr>
+    <tr><td><b>放銃（ほうじゅう）</b></td><td>自分の捨て牌でロンされること（振り込み）</td></tr>
+    <tr><td><b>安牌（アンパイ）</b></td><td>ロンされない、安全な牌</td></tr></table><p class="small muted">もっと知りたいときは「用語集」を見てください。</p>`},
+   {h:'卓を囲むときのマナー', body:`<ul>
+    <li>はじめに「よろしくお願いします」、終わりに「ありがとうございました」とあいさつする</li>
+    <li>「ポン」「チー」「ロン」「ツモ」などは、<b>はっきり声に出して</b>から動く</li>
+    <li>捨て牌は自分の前に<b>6枚ずつ</b>きれいに並べる</li>
+    <li>牌を強くたたきつけない。山や手牌を崩さないように気をつける</li>
+    <li>ほかの人の手牌をのぞかない。自分の手牌も見せないようにする</li>
+    <li>考えすぎて長く止まらないよう、テンポよく打つ</li></ul>`},
+   {h:'さあ、練習しよう', body:`<p>ここまでで、麻雀の基本はばっちりです。「練習」タブで、面子づくり・テンパイ判定・ドラ当てに挑戦してみましょう。</p>`}
+  ],
+  quiz:[
+   {q:'右どなりの人のことを何という？', c:['上家（カミチャ）','対面（トイメン）','下家（シモチャ）'], a:2, e:'右どなりは下家、左どなりは上家、向かいは対面です。'},
+   {q:'ほかの人の捨て牌で和了ることを何という？', c:['ツモ','ロン','ポン'], a:1, e:'ほかの人の捨て牌で和了るのはロンです。'},
+   {q:'捨て牌のマナーとして正しいのは？', c:['好きな場所にばらばらに置く','6枚ずつきれいに並べる','手牌の上に重ねる'], a:1, e:'捨て牌は自分の前に6枚ずつ並べると、みんなが見やすくなります。'}
+  ]}
+];
+
+const GLOSSARY = [
+ ['和了','あがり','決まった形と役をそろえて、その局を勝ちで終えること。'],
+ ['赤ドラ','あかどら','赤い5の牌。ドラとして数えるルールがある。'],
+ ['暗槓','あんかん','自分で同じ牌を4枚そろえてするカン。門前のまま。'],
+ ['暗刻','あんこう','鳴かずに自分でそろえた刻子。'],
+ ['安牌','あんぱい','捨ててもロンされない、安全な牌。'],
+ ['一向聴','いーしゃんてん','テンパイまであと1枚の状態。'],
+ ['一発','いっぱつ','リーチ後、1巡以内に和了ると付く役。'],
+ ['裏ドラ','うらどら','リーチで和了った人だけが見られる、表示牌の下のドラ。'],
+ ['オーラス','おーらす','最後の局のこと。'],
+ ['親','おや','東の席の人。和了ると子の1.5倍の点数になる。'],
+ ['加槓','かかん','ポンした刻子に4枚目を加えてするカン。'],
+ ['風牌','かぜはい','東・南・西・北の4種類の字牌。'],
+ ['上家','かみちゃ','左どなりの人。チーはこの人からだけできる。'],
+ ['カン','かん','同じ牌4枚で槓子を作ること。'],
+ ['槓子','かんつ','同じ牌4枚の組。1つの面子として数える。'],
+ ['嵌張','かんちゃん','46のように、間の牌を待つ形。'],
+ ['局','きょく','1回の和了り、または流局までの区切り。'],
+ ['供託','きょうたく','リーチのときに出した1000点棒など。次に和了った人がもらう。'],
+ ['国士無双','こくしむそう','么九牌13種類を集める役満。'],
+ ['子','こ','親以外の3人。'],
+ ['刻子','こーつ','同じ牌3枚の組。'],
+ ['三元牌','さんげんぱい','白・發・中の3種類の字牌。'],
+ ['自風','じかぜ','自分の席の風。その風牌の刻子は役牌になる。'],
+ ['字牌','じはい','風牌と三元牌。数字のない牌。'],
+ ['下家','しもちゃ','右どなりの人。'],
+ ['雀頭','じゃんとう','和了りの形に1つ必要な、同じ牌2枚の組。'],
+ ['数牌','しゅうはい','萬子・筒子・索子の、1〜9の数字の牌。'],
+ ['順子','しゅんつ','同じ種類の数牌が3つ連続した組。'],
+ ['双碰','しゃんぽん','対子2組のどちらかが刻子になるのを待つ形。'],
+ ['捨て牌','すてはい','自分が捨てた牌。河に並べる。'],
+ ['打牌','だはい','いらない牌を1枚捨てること。'],
+ ['単騎','たんき','1枚だけの牌と同じ牌を待ち、雀頭を作る形。'],
+ ['チー','ちー','上家の捨て牌をもらって順子を作ること。'],
+ ['七対子','ちーといつ','対子を7つそろえる形の役（2翻）。'],
+ ['中張牌','ちゅうちゃんぱい','2〜8の数牌。'],
+ ['ツモ','つも','山から牌を取ること。また、自分で引いた牌で和了ること。'],
+ ['点棒','てんぼう','点数のやりとりに使う棒。'],
+ ['テンパイ','てんぱい','あと1枚で和了れる状態（聴牌）。'],
+ ['手牌','てはい','自分の手もとにある牌。'],
+ ['対面','といめん','向かいの席の人。'],
+ ['東場','とんば','東1局〜東4局のまとまり。'],
+ ['東風戦','とんぷうせん','東場だけで終わる遊び方。'],
+ ['ドラ','どら','持っていると1枚につき1翻増える牌。役ではない。'],
+ ['ドラ表示牌','どらひょうじはい','ドラを決めるために表にする牌。その次の牌がドラ。'],
+ ['鳴き','なき','チー・ポン・カンで、ほかの人の捨て牌をもらうこと。'],
+ ['南場','なんば','南1局〜南4局のまとまり。'],
+ ['ノーテン','のーてん','テンパイしていない状態。'],
+ ['配牌','はいぱい','局のはじめに配られる牌。'],
+ ['牌山','はいやま','牌を積んだ山。ここからツモる。'],
+ ['翻','はん','役の大きさを表す単位。多いほど点数が高い。'],
+ ['半荘','はんちゃん','東場と南場を行う遊び方。'],
+ ['符','ふ','手の形や和了り方で決まる、点数計算のための数。'],
+ ['フリテン','ふりてん','自分の待ち牌を捨てているなどで、ロンできない状態。'],
+ ['辺張','ぺんちゃん','12や89のように、はしの1種類を待つ形。'],
+ ['放銃','ほうじゅう','自分の捨て牌でロンされること。振り込み。'],
+ ['河','ほー','捨て牌を並べる場所。'],
+ ['本場','ほんば','連荘や流局の回数。積み棒ともいう。'],
+ ['ポン','ぽん','同じ牌2枚を持っているとき、捨て牌をもらって刻子を作ること。'],
+ ['待ち','まち','テンパイのとき、和了りになる牌。'],
+ ['満貫','まんがん','5翻などで決まる、点数のひとつの区切り（子8000点）。'],
+ ['明槓','みんかん','刻子を持っているとき、捨て牌の4枚目をもらってするカン。'],
+ ['明刻','みんこう','ポンなどでさらした刻子。'],
+ ['門前','めんぜん','一度も鳴いていない状態（暗槓はOK）。'],
+ ['面子','めんつ','順子・刻子・槓子のこと。'],
+ ['役','やく','和了るために1つ以上必要な、決められた手の条件。'],
+ ['役牌','やくはい','三元牌・場風・自風の刻子でつく役。'],
+ ['役満','やくまん','とても高い役。子なら32000点。'],
+ ['么九牌','やおちゅうはい','1・9の数牌と字牌。'],
+ ['立直','りーち','門前でテンパイしたときに宣言する役。'],
+ ['両面','りゃんめん','34のように、両はしの2種類を待つ形。'],
+ ['流局','りゅうきょく','だれも和了らずに局が終わること。'],
+ ['嶺上牌','りんしゃんはい','カンをしたときに補充する、王牌の牌。'],
+ ['連荘','れんちゃん','親が和了るなどして、同じ人がもう一度親をすること。'],
+ ['ロン','ろん','ほかの人の捨て牌で和了ること。'],
+ ['王牌','わんぱい','山の最後に残す14枚。ドラ表示牌や嶺上牌がある。'],
+ ['場風','ばかぜ','東場なら東、南場なら南。その風牌の刻子は役牌になる。'],
+];
+
+// ===================== 状態と保存 =====================
+const LS_KEY='mj-kihon-v1';
+function blankState(){ return {nick:'', lessons:{}, best:{mentsu:0,tenpai:0,dora:0}, showNames:true, completedAt:null}; }
+let S = blankState();
+try { const raw=localStorage.getItem(LS_KEY); if(raw) S=Object.assign(blankState(), JSON.parse(raw)); } catch(e){}
+S.best = Object.assign({mentsu:0,tenpai:0,dora:0}, S.best||{});
+const cloud = {db:null, user:null, uid:null, status:'connecting', board:[], boardLoaded:false, boardErr:false};
+let saveTimer=null, writing=Promise.resolve(), lastPrivate='', lastBoard='';
+function doneCount(){ return LESSONS.filter(l=>S.lessons[l.id]==='done').length; }
+function persist(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){}
+  clearTimeout(saveTimer); saveTimer=setTimeout(pushCloud, 1200);
+}
+function pushCloud(){
+  if (!cloud.db || !cloud.uid) return;
+  writing = writing.then(async ()=>{
+    const priv = JSON.stringify(S);
+    try { if (priv!==lastPrivate){ await cloud.db.doc(`data/users/${cloud.uid}/state`).set(JSON.parse(priv)); lastPrivate=priv; } } catch(e){}
+    if (!S.nick) return;
+    const pub = {nick:S.nick.slice(0,16), done:doneCount(), total:LESSONS.length, best:{...S.best}, completedAt:S.completedAt||null};
+    const pubS = JSON.stringify(pub);
+    try { if (pubS!==lastBoard){ await cloud.db.doc(`board/${cloud.uid}`).set({...pub, updatedAt:new Date().toISOString()}); lastBoard=pubS; } } catch(e){}
+  });
+}
+function mergeState(remote){
+  if (!remote) return;
+  const rank={learning:1,done:2};
+  for (const [k,v] of Object.entries(remote.lessons||{})) if ((rank[v]||0) > (rank[S.lessons[k]]||0)) S.lessons[k]=v;
+  for (const k of ['mentsu','tenpai','dora']) S.best[k]=Math.max(S.best[k]||0, +(remote.best?.[k])||0);
+  if (!S.nick && remote.nick) S.nick=String(remote.nick).slice(0,16);
+  if (!S.completedAt && remote.completedAt) S.completedAt=remote.completedAt;
+}
+async function initCloud(){
+  const use = window.claude && window.claude.use;
+  if (!use){ cloud.status='local'; render(); return; }
+  try {
+    const [db,user]=await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    cloud.db=db; cloud.user=user;
+    cloud.uid = user ? await user.id() : null;
+    if (!db){ cloud.status='local'; render(); return; }
+    if (cloud.uid){
+      try { const snap=await db.doc(`data/users/${cloud.uid}/state`).get(); if (snap.exists){ mergeState(snap.data()); lastPrivate=JSON.stringify(snap.data()); } } catch(e){}
+      try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){}
+    }
+    cloud.status = cloud.uid ? 'online' : 'readonly';
+    const timer=setTimeout(()=>{ if(!cloud.boardLoaded){ cloud.boardErr=true; if(view.name==='board') render(); } },10000);
+    db.collection('board').onSnapshot(snap=>{
+      if (!snap.metadata.fromCache){ clearTimeout(timer); cloud.boardErr=false; }
+      cloud.board = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      cloud.boardLoaded=true;
+      if (view.name==='board') render();
+    }, ()=>{ clearTimeout(timer); cloud.boardErr=true; if(view.name==='board') render(); });
+    pushCloud(); render();
+  } catch(e){ cloud.status='local'; render(); }
+}
+
+// ===================== 画面 =====================
+const app=document.getElementById('app');
+let view={name:'home'};
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+
+const NAV=[
+ ['home','レッスン','<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z M13 4h5.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H13z" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
+ ['practice','練習','<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'],
+ ['glossary','用語集','<path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
+ ['board','みんな','<circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14.5 15.2c2.6-.5 5 .8 5.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>']
+];
+const NAV_OF = {home:'home',lesson:'home',cert:'home',practice:'practice',mentsu:'practice',tenpai:'practice',dora:'practice',glossary:'glossary',board:'board'};
+function renderNav(){
+  document.getElementById('nav').innerHTML = NAV.map(([k,l,ic])=>`<button type="button" data-nav="${k}" ${NAV_OF[view.name]===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
+}
+document.getElementById('nav').addEventListener('click', e=>{ const b=e.target.closest('[data-nav]'); if(b) go({name:b.dataset.nav}); });
+function go(v){ stopTimers(); view=v; render(); window.scrollTo(0,0); }
+let timers=[]; function stopTimers(){ timers.forEach(clearInterval); timers=[]; }
+
+function render(){
+  document.body.classList.toggle('hidenames', !S.showNames);
+  document.getElementById('nickTop').textContent = S.nick ? `${S.nick} さん` : '';
+  renderNav();
+  const f = {home:vHome, lesson:vLesson, cert:vCert, practice:vPractice, mentsu:vMentsu, tenpai:vTenpai, dora:vDora, glossary:vGlossary, board:vBoard}[view.name];
+  f();
+  if (!S.nick) openNickModal(true);
+}
+
+// ---- ホーム ----
+function vHome(){
+  const done=doneCount(), total=LESSONS.length;
+  const nextL = LESSONS.find(l=>S.lessons[l.id]!=='done');
+  const learning = LESSONS.find(l=>S.lessons[l.id]==='learning');
+  const cont = learning || nextL;
+  app.innerHTML = `<div class="stack">
+    <section class="card hero">
+      <div><div class="eyebrow">あなたの進み具合</div>
+        <div class="bignum">${done}<small> / ${total} レッスン完了</small></div></div>
+      ${done===total ? `<button class="btn" type="button" data-cert>修了証を見る</button>` : cont ? `<button class="btn" type="button" data-open="${cont.id}">${learning?'続きから':'はじめる'}</button>`:''}
+      <div class="bar" style="grid-column:1/-1"><i style="width:${done/total*100}%"></i></div>
+    </section>
+    <div class="row" style="justify-content:space-between"><h1 class="h-page">レッスン</h1><span class="small muted">説明 → 図 → ミニクイズ</span></div>
+    <div class="lessons">${LESSONS.map((l,i)=>{
+      const st=S.lessons[l.id]; const chip = st==='done'?'<span class="chip done">完了</span>':st==='learning'?'<span class="chip doing">学習中</span>':'<span class="chip todo">未学習</span>';
+      return `<button type="button" class="lesson-item ${st==='done'?'done':''} ${cont&&cont.id===l.id?'next':''}" data-open="${l.id}"><span class="no">${i+1}</span><span><b>${l.title}</b><span class="sub">${l.sub}</span></span>${chip}</button>`;}).join('')}</div>
+    <p class="small muted">${cloudNote()}</p>
+  </div>`;
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open));
+  const c=app.querySelector('[data-cert]'); if(c) c.onclick=()=>go({name:'cert'});
+}
+function cloudNote(){
+  if (cloud.status==='online') return '進み具合は自動で保存され、「みんな」タブで共有されます。';
+  if (cloud.status==='connecting') return '保存先に接続しています…';
+  if (cloud.status==='readonly') return 'サインインしていないため、進み具合はこの端末にだけ保存されます。';
+  return '進み具合はこの端末にだけ保存されます（共有の記録はこの画面では使えません）。';
+}
+function openLesson(id){
+  if (S.lessons[id]!=='done'){ S.lessons[id]='learning'; persist(); }
+  go({name:'lesson', id, qi:0, answers:[], phase:'read'});
+}
+
+// ---- レッスン ----
+function choiceInner(q,i){
+  const ct = q.ct && q.ct[i];
+  return ct ? `${T(ct,'sm')}<span>${q.c[i]}</span>` : `<span>${q.c[i]}</span>`;
+}
+function vLesson(){
+  const idx=LESSONS.findIndex(l=>l.id===view.id); const L=LESSONS[idx];
+  const st=S.lessons[L.id];
+  let quizHTML='';
+  if (view.phase==='read'){
+    quizHTML = `<button class="btn block" type="button" data-startq>確認ミニクイズへ（${L.quiz.length}問）</button>`;
+  } else if (view.phase==='quiz'){
+    const q=L.quiz[view.qi]; const ans=view.answers[view.qi];
+    quizHTML = `<section class="card q" id="quiz">
+      <div class="qhead"><span>確認ミニクイズ</span><span>${view.qi+1} / ${L.quiz.length}</span></div>
+      <div class="qtext">${q.q}</div>
+      ${q.tiles?`<div>${T(q.tiles, q.tiles.replace(/ /g,'').length>9?'hand':'lg')}</div>`:''}
+      <div class="choices">${q.c.map((c,i)=>{
+        let cls=''; if(ans!==undefined){ if(i===q.a) cls='ok'; else if(i===ans) cls='ng'; }
+        return `<button type="button" class="choice ${cls}" data-ans="${i}" ${ans!==undefined?'disabled':''}>${choiceInner(q,i)}</button>`;}).join('')}</div>
+      ${ans!==undefined?`<div class="feedback ${ans===q.a?'ok':'ng'}"><b>${ans===q.a?'正解！':'ざんねん…'}</b>${q.e}</div>
+        <button class="btn block" type="button" data-nextq>${view.qi+1<L.quiz.length?'次の問題':'結果を見る'}</button>`:''}
+    </section>`;
+  } else {
+    const correct=view.answers.filter((a,i)=>a===L.quiz[i].a).length;
+    const all = correct===L.quiz.length;
+    const nextL=LESSONS[idx+1];
+    quizHTML = `<section class="card q" id="quiz" style="text-align:center;align-items:center">
+      <div class="eyebrow">ミニクイズの結果</div>
+      <div class="bignum">${correct}<small> / ${L.quiz.length} 問正解</small></div>
+      <p>${all?'全問正解！ このレッスンは<b>完了</b>です。':'全問正解で完了になります。もう一度挑戦してみましょう。'}</p>
+      <div class="row" style="justify-content:center">
+        ${all ? (doneCount()===LESSONS.length ? `<button class="btn" type="button" data-cert>修了証を見る</button>` : nextL?`<button class="btn" type="button" data-open="${nextL.id}">次のレッスンへ</button>`:'') : `<button class="btn" type="button" data-retry>もう一度</button>`}
+        <button class="btn ghost" type="button" data-home>レッスン一覧</button>
+      </div></section>`;
+  }
+  app.innerHTML = `<div class="stack lesson">
+    <div><button type="button" class="btn ghost" style="padding:5px 14px;font-size:13px" data-home>← 一覧</button></div>
+    <div><div class="eyebrow">レッスン ${idx+1}</div><h1 class="h-page">${L.title}</h1>
+      <div class="row small" style="margin-top:4px">${st==='done'?'<span class="chip done">完了</span>':'<span class="chip doing">学習中</span>'}<span class="muted">${L.sub}</span></div></div>
+    ${L.sections.map(s=>`<section class="card"><h2>${s.h}</h2>${s.body}${s.fig?`<div class="fig">${s.fig}</div>`:''}</section>`).join('')}
+    ${quizHTML}
+  </div>`;
+  app.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>go({name:'home'}));
+  const sq=app.querySelector('[data-startq]'); if(sq) sq.onclick=()=>{ view.phase='quiz'; view.qi=0; view.answers=[]; render(); scrollQuiz(); };
+  app.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{ view.answers[view.qi]=+b.dataset.ans; render(); scrollQuiz(); });
+  const nq=app.querySelector('[data-nextq]'); if(nq) nq.onclick=()=>{
+    if (view.qi+1<L.quiz.length){ view.qi++; }
+    else { view.phase='result';
+      if (view.answers.every((a,i)=>a===L.quiz[i].a)){ S.lessons[L.id]='done'; if(doneCount()===LESSONS.length && !S.completedAt) S.completedAt=new Date().toISOString(); persist(); }
+    }
+    render(); scrollQuiz(); };
+  const rt=app.querySelector('[data-retry]'); if(rt) rt.onclick=()=>{ view.phase='quiz'; view.qi=0; view.answers=[]; render(); scrollQuiz(); };
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open));
+  const c=app.querySelector('[data-cert]'); if(c) c.onclick=()=>go({name:'cert'});
+}
+function scrollQuiz(){ const q=document.getElementById('quiz'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); }
+
+// ---- 修了証 ----
+function vCert(){
+  const done=doneCount()===LESSONS.length;
+  const d = S.completedAt ? new Date(S.completedAt) : new Date();
+  const dateStr = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  app.innerHTML = `<div class="stack">
+    <div><button type="button" class="btn ghost" style="padding:5px 14px;font-size:13px" data-home>← 一覧</button></div>
+    ${done?`<section class="cert">
+      ${T('1z 5z 6z 7z','sm')}
+      <h2>修了証</h2>
+      <div class="name"></div>
+      <p>あなたは「麻雀きほん教室」の<br>全${LESSONS.length}レッスンを修了しました。<br>麻雀の基本は、もうばっちりです。</p>
+      <div class="row" style="justify-content:center;gap:18px"><span class="date">${dateStr}</span><span class="seal">麻雀<br>教室</span></div>
+    </section>
+    <section class="card"><h2 style="font-size:17px">次のステップ</h2>
+      <ul style="margin:8px 0 0;padding-left:1.2em"><li><b>役ガチャ＆役図鑑</b>：役を集めながら覚える</li><li><b>役当てクイズ対決</b>：手牌を見て役を当てる</li><li><b>点数計算チャレンジ</b>：符と点数の計算を練習する</li></ul>
+      <p class="small muted" style="margin-top:8px">まずは「練習」タブで、学んだことを試してみましょう。</p></section>`
+    : `<section class="card"><h2>修了証はまだです</h2><p>全${LESSONS.length}レッスンのミニクイズに全問正解すると、修了証がもらえます。いまは ${doneCount()} レッスン完了です。</p></section>`}
+  </div>`;
+  const n=app.querySelector('.cert .name'); if(n) n.textContent = (S.nick||'あなた')+' さん';
+  app.querySelector('[data-home]').onclick=()=>go({name:'home'});
+}
+
+// ---- 練習ハブ ----
+const PRACTICES=[
+ ['mentsu','面子を作ってみよう','14枚の牌をタップして、順子・刻子・雀頭に分けよう','3問'],
+ ['tenpai','テンパイかな？','13枚の手牌を見て、テンパイかどうかと待ち牌を当てよう','5問'],
+ ['dora','ドラはどれ？','ドラ表示牌を見て、ドラの牌をすばやく選ぼう','10問'],
+];
+function vPractice(){
+  app.innerHTML = `<div class="stack">
+    <h1 class="h-page">練習コーナー</h1>
+    <p class="small muted">レッスンで学んだことを、ゲームで確かめましょう。いちばん良いスコアが「みんな」に表示されます。</p>
+    <div class="prac-grid">${PRACTICES.map(([k,t,d,n])=>`<button type="button" class="prac-card" data-go="${k}"><span><b>${t}</b><br><span class="small muted">${d}（${n}）</span></span><span class="best"><small>ベスト</small>${S.best[k]||0}</span></button>`).join('')}</div>
+    <section class="card"><div class="eyebrow">ヒント</div><p class="small" style="margin-top:4px">「面子を作ってみよう」はレッスン3〜4、「テンパイかな？」はレッスン5、「ドラはどれ？」はレッスン10の内容です。</p></section>
+  </div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startPractice(b.dataset.go));
+}
+function startPractice(k){
+  if (k==='mentsu') go({name:'mentsu', round:0, total:0, ...newMentsu()});
+  if (k==='tenpai') go({name:'tenpai', round:0, total:0, ...newTenpai()});
+  if (k==='dora') go({name:'dora', round:0, total:0, correct:0, ...newDora()});
+}
+function finishPractice(k, score, max, detail){
+  const isBest = score > (S.best[k]||0);
+  if (isBest){ S.best[k]=score; persist(); }
+  app.innerHTML = `<div class="stack"><section class="card q" style="text-align:center;align-items:center">
+    <div class="eyebrow">${PRACTICES.find(p=>p[0]===k)[1]}</div>
+    <div class="bignum" style="color:var(--gold)">${score}<small> / ${max} 点</small></div>
+    <p>${detail}</p>
+    ${isBest?'<span class="chip done">ベスト更新！</span>':`<span class="small muted">ベスト：${S.best[k]} 点</span>`}
+    <div class="row" style="justify-content:center"><button class="btn" type="button" data-again>もう一度</button><button class="btn ghost" type="button" data-back>練習コーナー</button></div>
+  </section></div>`;
+  app.querySelector('[data-again]').onclick=()=>startPractice(k);
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+}
+function practiceHead(title, round, rounds, score){
+  return `<div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" style="padding:5px 14px;font-size:13px" data-back>← 練習</button><span class="small muted">${title}</span></div>
+  <div class="hud"><span>${round+1} / ${rounds} 問目</span><span>スコア <span class="score">${score}</span></span></div>`;
+}
+
+// ---- 面子を作ってみよう ----
+const MENTSU_ROUNDS=3;
+function newMentsu(){
+  const ids=randomWinningHand();
+  return {tiles:ids.map((t,i)=>({i,t})), groups:[], sel:[], miss:0, hints:0, msg:'', msgOk:null, flash:[], start:Date.now(), solved:false};
+}
+const KIND_JP={seq:'順子',trip:'刻子',pair:'雀頭'};
+function vMentsu(){
+  const v=view;
+  const used=new Set(v.groups.flatMap(g=>g.idx));
+  const left=v.tiles.filter(x=>!used.has(x.i));
+  const pairDone=v.groups.some(g=>g.k==='pair');
+  const sets=v.groups.filter(g=>g.k!=='pair').length;
+  app.innerHTML = `<div class="stack">
+    ${practiceHead('面子を作ってみよう', v.round, MENTSU_ROUNDS, v.total)}
+    <section class="card stack" style="gap:12px">
+      <p class="qtext" style="font-size:15px">牌をタップして選び、「組にする」を押そう。<br><span class="small muted">面子4つ（順子か刻子）と雀頭1つに分けられたらクリア！</span></p>
+      <div class="row small"><span class="chip ${sets===4?'done':'todo'}">面子 ${sets}/4</span><span class="chip ${pairDone?'done':'todo'}">雀頭 ${pairDone?1:0}/1</span><span class="muted">ミス ${v.miss}</span></div>
+      <div class="tiles hand" id="handRow" style="min-height:60px">${left.map(x=>`<button type="button" class="pick ${v.sel.includes(x.i)?'sel':''} ${v.flash.includes(x.i)?'flash':''}" data-i="${x.i}">${tileHTML(x.t)}</button>`).join('')}</div>
+      ${v.msg?`<div class="feedback ${v.msgOk?'ok':'ng'}">${v.msg}</div>`:''}
+      ${v.solved ? `<button class="btn block" type="button" data-next>${v.round+1<MENTSU_ROUNDS?'次の問題':'結果を見る'}</button>` :
+      `<div class="row"><button class="btn" type="button" data-make ${v.sel.length<2||v.sel.length>3?'disabled':''}>組にする</button>
+        <button class="btn ghost" type="button" data-hint>ヒント</button>
+        <button class="btn ghost" type="button" data-reset>やりなおし</button></div>`}
+      ${v.groups.length?`<div class="groups">${v.groups.map(g=>`<div class="group"><span class="k">${KIND_JP[g.k]}</span>${tilesFromIds(g.ids,'sm')}</div>`).join('')}</div>`:''}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i; v.flash=[];
+    v.sel = v.sel.includes(i) ? v.sel.filter(x=>x!==i) : (v.sel.length>=3 ? [...v.sel.slice(1), i] : [...v.sel, i]);
+    v.msg=''; render();
+  });
+  const mk=app.querySelector('[data-make]'); if(mk) mk.onclick=()=>{
+    const ids=v.sel.map(i=>v.tiles[i].t);
+    const k=judgeGroup(ids);
+    let err=null;
+    if (!k) err = ids.length===2 ? '2枚の組は、同じ牌どうしで雀頭になります。' : '3枚の組は、同じ牌3枚（刻子）か、同じ種類の数字が3つ連続（順子）です。';
+    else if (k==='pair' && pairDone) err='雀頭は1つだけです。';
+    else if (k!=='pair' && sets>=4) err='面子はもう4つそろっています。残りは雀頭です。';
+    if (err){ v.miss++; v.msg=err; v.msgOk=false; render(); document.getElementById('handRow').classList.add('shake'); return; }
+    v.groups.push({k, idx:v.sel.slice(), ids:ids.sort((a,b)=>a-b)}); v.sel=[];
+    const remain=v.tiles.length - v.groups.reduce((a,g)=>a+g.idx.length,0);
+    if (remain===0){
+      v.solved=true;
+      const sec=(Date.now()-v.start)/1000;
+      const pts=Math.max(20, 100 - v.miss*15 - v.hints*10) + (sec<40?20:sec<80?10:0);
+      v.total+=pts; v.msg=`クリア！ ＋${pts}点（ミス${v.miss}回・ヒント${v.hints}回・${Math.round(sec)}秒）`; v.msgOk=true;
+    } else { v.msg=`${KIND_JP[k]}ができました！`; v.msgOk=true; }
+    render();
+  };
+  const ht=app.querySelector('[data-hint]'); if(ht) ht.onclick=()=>{
+    const c=toCounts(left.map(x=>x.t));
+    const dec=decompose(c, 4-sets, !pairDone);
+    if (!dec){ v.msg='この組み方だと、最後まで組めません。「やりなおし」で組みなおしましょう。'; v.msgOk=false; render(); return; }
+    v.hints++;
+    const g=dec.find(x=>x.k!=='pair') || dec[0];
+    const need=groupTiles(g); const pick=[];
+    for (const t of need){ const x=left.find(y=>y.t===t && !pick.includes(y.i)); if(x) pick.push(x.i); }
+    v.flash=pick; v.sel=[]; v.msg=`光っている牌で${KIND_JP[g.k]}が作れます。`; v.msgOk=true; render();
+  };
+  const rs=app.querySelector('[data-reset]'); if(rs) rs.onclick=()=>{ v.groups=[]; v.sel=[]; v.flash=[]; v.msg=''; render(); };
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=MENTSU_ROUNDS) return finishPractice('mentsu', v.total, MENTSU_ROUNDS*120, `${MENTSU_ROUNDS}つの手牌を面子と雀頭に分けました。`);
+    view={name:'mentsu', round:v.round+1, total:v.total, ...newMentsu()}; render();
+  };
+}
+
+// ---- テンパイかな？ ----
+const TENPAI_ROUNDS=5;
+function newTenpai(){
+  const tenpai=Math.random()<.6;
+  const hand = (tenpai ? randomTenpai() : randomNoten()) || randomTenpai();
+  const w=waitsOf(hand);
+  return {hand, isTenpai:w.waits.length>0, waits:w.waits, step:'ask', pick:[], res:null};
+}
+function waitExplain(hand, t){
+  const c=toCounts([...hand,t]);
+  const kind=agariKind(c);
+  if (kind==='chiitoi') return `${tileName(t)}：七対子の形`;
+  if (kind==='kokushi') return `${tileName(t)}：国士無双の形`;
+  const dec=decompose(c,4,true);
+  return `<div class="figitem"><span class="lbl">${tileName(t)} が来ると</span><span class="tiles sm">${dec.map(g=>`<span class="tiles sm">${groupTiles(g).map(x=>tileHTML(x)).join('')}</span>`).join('<span class="gap"></span>')}</span></div>`;
+}
+function vTenpai(){
+  const v=view;
+  let body='';
+  if (v.step==='ask'){
+    body=`<div class="row"><button class="btn" type="button" data-yes>テンパイ</button><button class="btn ghost" type="button" data-no>ノーテン</button></div>`;
+  } else if (v.step==='waits'){
+    body=`<div class="feedback ok"><b>正解、テンパイです！</b>では、待ち牌をすべて選んでください。</div>
+      <div class="picker" role="group" aria-label="待ち牌を選ぶ">${Array.from({length:34},(_,t)=>`<button type="button" class="pick ${v.pick.includes(t)?'on':''}" data-t="${t}" aria-pressed="${v.pick.includes(t)}">${tileSVG(t)}</button>`).join('')}</div>
+      <button class="btn block" type="button" data-submit ${v.pick.length?'':'disabled'}>これで答える（${v.pick.length}種類）</button>`;
+  } else {
+    const r=v.res;
+    body=`<div class="feedback ${r.ok?'ok':'ng'}"><b>${r.title}</b>${r.text}</div>
+      ${v.isTenpai?`<div class="fig"><div class="cap">待ち牌：${v.waits.map(tileName).join('・')}</div>${tilesFromIds(v.waits)}${v.waits.map(t=>waitExplain(v.hand,t)).join('')}</div>`:''}
+      <button class="btn block" type="button" data-next>${v.round+1<TENPAI_ROUNDS?'次の問題':'結果を見る'}</button>`;
+  }
+  app.innerHTML=`<div class="stack">${practiceHead('テンパイかな？', v.round, TENPAI_ROUNDS, v.total)}
+    <section class="card stack" style="gap:12px">
+      <p class="qtext" style="font-size:15px">この13枚はテンパイしている？</p>
+      ${tilesFromIds(v.hand,'hand')}
+      ${body}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  const answer=(sayTenpai)=>{
+    if (sayTenpai!==v.isTenpai){
+      v.step='done'; v.res={ok:false,title:'ざんねん…',text: v.isTenpai?'じつはテンパイしています。':'この手はノーテンです。どの牌が来ても4面子1雀頭（や七対子）になりません。'};
+    } else if (!v.isTenpai){ v.total+=100; v.step='done'; v.res={ok:true,title:'正解！ ＋100点',text:'この手はノーテンです。どの牌が来ても和了りの形になりません。'}; }
+    else { v.total+=50; v.step='waits'; }
+    render();
+  };
+  const y=app.querySelector('[data-yes]'); if(y) y.onclick=()=>answer(true);
+  const n=app.querySelector('[data-no]'); if(n) n.onclick=()=>answer(false);
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const t=+b.dataset.t; v.pick=v.pick.includes(t)?v.pick.filter(x=>x!==t):[...v.pick,t]; render(); });
+  const sb=app.querySelector('[data-submit]'); if(sb) sb.onclick=()=>{
+    const ok = v.pick.length===v.waits.length && v.waits.every(t=>v.pick.includes(t));
+    if (ok) v.total+=50;
+    v.step='done'; v.res={ok, title: ok?'待ちも正解！ ＋50点':'待ちがちがいました', text: ok?'すべての待ち牌を見つけられました。':`あなたの答え：${v.pick.sort((a,b)=>a-b).map(tileName).join('・')}`};
+    render();
+  };
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=TENPAI_ROUNDS) return finishPractice('tenpai', v.total, TENPAI_ROUNDS*100, 'テンパイの判定と待ち牌さがしに挑戦しました。');
+    view={name:'tenpai', round:v.round+1, total:v.total, ...newTenpai()}; render();
+  };
+}
+
+// ---- ドラはどれ？ ----
+const DORA_ROUNDS=10;
+function newDora(){
+  const ind=Math.floor(Math.random()*34);
+  const dora=doraOf(ind);
+  const opts=new Set([dora, ind]);
+  const prev = isHonor(ind) ? [27,28,29,30,31,32,33].filter(t=>doraOf(t)===ind)[0] : suitOf(ind)*9 + ((numOf(ind)+7)%9);
+  opts.add(prev); opts.add(doraOf(dora));
+  if (!isHonor(ind)) opts.add(((suitOf(ind)+1)%3)*9 + numOf(dora)-1);
+  const list=shuffle([...opts]).slice(0,4);
+  if (!list.includes(dora)) list[0]=dora;
+  return {ind, dora, opts:shuffle(list), ans:null, start:Date.now()};
+}
+function vDora(){
+  const v=view;
+  app.innerHTML=`<div class="stack">${practiceHead('ドラはどれ？', v.round, DORA_ROUNDS, v.total)}
+    <section class="card stack" style="gap:14px;align-items:center;text-align:center">
+      <div class="eyebrow">ドラ表示牌</div>
+      ${tilesFromIds([v.ind],'lg')}
+      <p class="qtext" style="font-size:15px">ドラはどれ？</p>
+      <div class="row" style="justify-content:center;gap:12px">${v.opts.map(t=>{
+        let st=''; if(v.ans!==null){ if(t===v.dora) st='outline:3px solid var(--ok);'; else if(t===v.ans) st='outline:3px solid var(--ng);'; }
+        return `<button type="button" class="pick" style="border-radius:6px;${st}" data-t="${t}" ${v.ans!==null?'disabled':''}>${tilesFromIds([t],'lg')}</button>`;}).join('')}</div>
+      ${v.ans!==null?`<div class="feedback ${v.ans===v.dora?'ok':'ng'}" style="text-align:left;width:100%"><b>${v.ans===v.dora?`正解！ ＋${v.gain}点`:'ざんねん…'}</b>${tileName(v.ind)} の次は ${tileName(v.dora)} です。${isHonor(v.ind)?(v.ind<=30?'（東→南→西→北→東）':'（白→發→中→白）'):numOf(v.ind)===9?'（9の次は1）':''}</div>
+        <button class="btn block" type="button" data-next>${v.round+1<DORA_ROUNDS?'次へ':'結果を見る'}</button>`:''}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+    v.ans=+b.dataset.t;
+    if (v.ans===v.dora){ const sec=(Date.now()-v.start)/1000; v.gain=50+Math.max(0,Math.round(50-sec*10)); v.total+=v.gain; v.correct++; }
+    render();
+  });
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=DORA_ROUNDS) return finishPractice('dora', v.total, DORA_ROUNDS*100, `${DORA_ROUNDS}問中 ${v.correct}問正解。早く答えるほど高得点です。`);
+    view={name:'dora', round:v.round+1, total:v.total, correct:v.correct, ...newDora()}; render();
+  };
+}
+
+// ---- 用語集 ----
+const KANA_ROWS=[['あ','あいうえおぁぃぅぇぉ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをん']];
+function kanaRow(r){ const ch=r[0]; const f=KANA_ROWS.find(([,s])=>s.includes(ch)); return f?f[0]:'他'; }
+function vGlossary(){
+  const q=(view.q||'').trim();
+  app.innerHTML=`<div class="stack">
+    <h1 class="h-page">用語集</h1>
+    <input class="search" id="gq" type="search" placeholder="ことばで検索（例：テンパイ、りーち）" value="${esc(q)}" aria-label="用語を検索">
+    <div id="glist"></div></div>`;
+  const inp=document.getElementById('gq');
+  const draw=()=>{
+    const s=inp.value.trim(); view.q=s;
+    const sk = s.replace(/[ァ-ヶ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+    const list=GLOSSARY.filter(([w,r,m])=>!s || w.includes(s) || r.includes(sk) || m.includes(s)).sort((a,b)=>a[1].localeCompare(b[1],'ja'));
+    let html='', cur='';
+    for (const [w,r,m] of list){ const k=kanaRow(r); if(k!==cur){ cur=k; html+=`<div class="kana-head">${k}</div>`; } html+=`<div class="term"><b>${esc(w)}</b><span class="rd">${esc(r)}</span><p>${esc(m)}</p></div>`; }
+    document.getElementById('glist').innerHTML = html || '<p class="muted">見つかりませんでした。ひらがなやカタカナでも探せます。</p>';
+  };
+  inp.oninput=draw; draw();
+}
+
+// ---- みんな ----
+function vBoard(){
+  let body='';
+  if (cloud.status==='local' || cloud.status==='connecting' && !cloud.db){
+    body = `<section class="card"><p>${cloud.status==='connecting'?'接続しています…':'この画面では、みんなの記録を表示できません。'}</p></section>`;
+  } else if (!cloud.boardLoaded){
+    body = `<section class="card"><p class="muted">${cloud.boardErr?'記録をまだ読みこめません。通信の状態を確認して、しばらくお待ちください。':'読みこんでいます…'}</p></section>`;
+  } else {
+    const rows = cloud.board.map(r=>({id:r.id, nick:String(r.nick||'').slice(0,16)||'ななし', done:Math.min(LESSONS.length,Math.max(0,+r.done||0)),
+      best:{mentsu:+r.best?.mentsu||0, tenpai:+r.best?.tenpai||0, dora:+r.best?.dora||0}}))
+      .sort((a,b)=> b.done-a.done || (b.best.mentsu+b.best.tenpai+b.best.dora)-(a.best.mentsu+a.best.tenpai+a.best.dora));
+    body = rows.length ? `<section class="card" style="padding-block:6px">${rows.map((r,i)=>`<div class="board-row ${r.id===cloud.uid?'me':''}">
+      <span class="rk">${i+1}</span>
+      <div style="min-width:0"><div class="nm" data-nick="${i}"></div><div class="minibar"><i style="width:${r.done/LESSONS.length*100}%"></i></div><div class="small muted">${r.done} / ${LESSONS.length} レッスン${r.done===LESSONS.length?' <span class="chip done">修了</span>':''}</div></div>
+      <div class="sc">面子 ${r.best.mentsu}<br>テンパイ ${r.best.tenpai}<br>ドラ ${r.best.dora}</div></div>`).join('')}</section>`
+      : `<section class="card"><p>まだだれも記録がありません。レッスンを1つ終えると、ここに表示されます。</p></section>`;
+    view._rows=rows;
+  }
+  app.innerHTML=`<div class="stack">
+    <h1 class="h-page">みんなの記録</h1>
+    <p class="small muted">このページのリンクを開いた人の、レッスン修了数と練習コーナーのベストスコアです。${cloud.boardErr&&cloud.boardLoaded?'（最新ではないかもしれません）':''}</p>
+    ${body}
+    ${cloud.status==='readonly'?'<p class="small muted">サインインすると、あなたの記録もここに表示されます。</p>':''}
+  </div>`;
+  app.querySelectorAll('[data-nick]').forEach(el=>{ const r=view._rows[+el.dataset.nick]; el.textContent=r.nick+(r.id===cloud.uid?'（あなた）':''); });
+}
+
+// ---- ニックネーム・設定 ----
+function openNickModal(first){
+  const root=document.getElementById('modalRoot');
+  if (root.firstChild) return;
+  root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="sheet" id="nickForm">
+    <h2 id="mt" style="font-family:var(--f-display);font-weight:400;font-size:22px">${first?'ようこそ！':'設定'}</h2>
+    ${first?'<p class="small">麻雀をまったく知らなくても大丈夫。ひとつずつ、いっしょに覚えていきましょう。</p>':''}
+    <label class="small" for="nickIn" style="font-weight:800">ニックネーム（みんなの記録に表示されます）</label>
+    <input class="field" id="nickIn" maxlength="16" required placeholder="例：はじめての麻雀" autocomplete="nickname">
+    <label class="switch" for="nmSw">牌の下に名前を表示する<input type="checkbox" id="nmSw" ${S.showNames?'checked':''}></label>
+    <div class="row" style="justify-content:flex-end">${first?'':'<button class="btn ghost" type="button" data-close>キャンセル</button>'}<button class="btn" type="submit">${first?'はじめる':'保存'}</button></div>
+  </form></div>`;
+  const inp=document.getElementById('nickIn'); inp.value=S.nick||''; setTimeout(()=>inp.focus(),50);
+  document.getElementById('nickForm').onsubmit=e=>{
+    e.preventDefault(); const n=inp.value.trim().slice(0,16); if(!n) return;
+    S.nick=n; S.showNames=document.getElementById('nmSw').checked; persist(); root.innerHTML=''; render(); if(!first) toast('保存しました');
+  };
+  const c=root.querySelector('[data-close]'); if(c) c.onclick=()=>root.innerHTML='';
+}
+document.getElementById('btnSettings').onclick=()=>openNickModal(false);
+
+render();
+initCloud();
+</script>
