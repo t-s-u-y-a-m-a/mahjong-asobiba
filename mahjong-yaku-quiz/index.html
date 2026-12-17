@@ -1594,7 +1594,7 @@ async function initRemote() {
     remote.db = db; remote.user = user;
     remote.uid = user ? await user.id() : null;
     if (!db) { clearTimeout(timer); remote.scoresState = 'off'; render(); return; }
-    db.collection('scores').onSnapshot(snap => {
+    db.collection('yq-scores').onSnapshot(snap => {
       remote.scores = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (!snap.metadata.fromCache) { clearTimeout(timer); remote.scoresState = 'ok'; }
       else if (remote.scoresState === 'loading') remote.scoresState = 'cache';
@@ -1633,7 +1633,7 @@ async function saveGame(g) {
     const isBest = !prev || g.score > prev.score;
     if (isBest) best[g.lv] = { score: g.score, correct: g.correct, time: g.time, at: g.at };
     if (isBest || mine.nick !== g.nick) {
-      await db.doc(`scores/${uid}`).set({ nick: g.nick, best });
+      await db.doc(`yq-scores/${uid}`).set({ nick: g.nick, best });
     }
     state.newBest = isBest;
   } catch (e) { msgs.push('ランキングへの登録'); remote.writeBlocked = true; }
@@ -1741,7 +1741,7 @@ function renderBoardOnly() {
   if (el) el.innerHTML = boardHTML();
 }
 function brandHTML(extra = '') {
-  return `<header class="brand"><div class="brand-l"><a class="home-link" href="https://claude.ai/artifact/9HxEy4Fken3GVXAtiF8fW9" target="_blank" rel="noopener" aria-label="麻雀あそび場へ戻る">‹ あそび場</a><h1><small>RIICHI MAHJONG YAKU QUIZ</small>役当てクイズ対決</h1></div>${extra}</header>`;
+  return `<header class="brand"><div class="brand-l"><a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹ あそび場</a><h1><small>RIICHI MAHJONG YAKU QUIZ</small>役当てクイズ対決</h1></div>${extra}</header>`;
 }
 
 function homeHTML() {

@@ -195,7 +195,7 @@ details.wr .body{padding:0 12px 12px;display:flex;flex-direction:column;gap:12px
 </style>
 
 <header class="topbar"><div class="topbar-in">
-  <a class="home-link" href="https://claude.ai/artifact/9HxEy4Fken3GVXAtiF8fW9" target="_blank" rel="noopener" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="logo">点数計算チャレンジ<small>麻雀</small></div>
+  <a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="logo">点数計算チャレンジ<small>麻雀</small></div>
   <button class="tb-btn" id="openTable" type="button">早見表</button>
   <button class="tb-btn" id="openFu" type="button">符</button>
 </div></header>
@@ -876,7 +876,7 @@ async function initCloud() {
     if (user) Data.uid = await user.id();
     if (!db) { Data.rankState = 'off'; render(); return; }
     const timer = setTimeout(() => { if (Data.rankState === 'loading') { Data.rankState = 'slow'; softRender(); } }, 10000);
-    db.collection('scores').onSnapshot(snap => {
+    db.collection('sc-scores').onSnapshot(snap => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
       Data.ranking = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
       Data.rankState = 'ok';
@@ -886,7 +886,7 @@ async function initCloud() {
       softRender();
     }, () => { clearTimeout(timer); Data.rankState = 'error'; softRender(); });
     if (Data.uid) {
-      try { const p = await db.doc('data/users/' + Data.uid + '/progress').get(); if (p.exists) { const d = p.data(); mergeHistory(d.sessions); if (d.nick && !S.nick) S.nick = d.nick; saveLocal(); softRender(); } } catch (e) {}
+      try { const p = await db.doc('data/users/' + Data.uid + '/sc-progress').get(); if (p.exists) { const d = p.data(); mergeHistory(d.sessions); if (d.nick && !S.nick) S.nick = d.nick; saveLocal(); softRender(); } } catch (e) {}
     }
   } catch (e) { Data.rankState = 'off'; }
   softRender();
@@ -895,12 +895,12 @@ function cloudWrite(fn) { Data.queue = Data.queue.then(fn).catch(() => {}); retu
 function pushScores() {
   if (!Data.db || !Data.uid || !Object.keys(Data.best).length) return;
   const body = { nick: S.nick, best: Data.best, updatedAt: Date.now() };
-  cloudWrite(() => Data.db.doc('scores/' + Data.uid).set(body));
+  cloudWrite(() => Data.db.doc('sc-scores/' + Data.uid).set(body));
 }
 function pushProgress() {
   if (!Data.db || !Data.uid) return;
   const body = { nick: S.nick, sessions: Data.history.slice(-100) };
-  cloudWrite(() => Data.db.doc('data/users/' + Data.uid + '/progress').set(body));
+  cloudWrite(() => Data.db.doc('data/users/' + Data.uid + '/sc-progress').set(body));
 }
 
 // ----- question generation -----

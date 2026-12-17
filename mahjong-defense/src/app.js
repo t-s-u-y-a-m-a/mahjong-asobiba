@@ -37,7 +37,7 @@ async function initCloud() {
     if (user) { Data.uid = await user.id(); try { Data.canWrite = await user.can('data.write'); } catch (e) {} }
     if (!db) { Data.rankState = 'off'; softRender(); return; }
     const timer = setTimeout(() => { if (Data.rankState === 'loading') { Data.rankState = 'slow'; softRender(); } }, 10000);
-    db.collection('scores').onSnapshot(snap => {
+    db.collection('def-scores').onSnapshot(snap => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
       Data.ranking = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
       Data.rankState = 'ok';
@@ -48,7 +48,7 @@ async function initCloud() {
     }, () => { clearTimeout(timer); Data.rankState = 'error'; softRender(); });
     if (Data.uid) {
       try {
-        const pr = await db.doc('data/users/' + Data.uid + '/progress').get();
+        const pr = await db.doc('data/users/' + Data.uid + '/def-progress').get();
         if (pr.exists) { const d = pr.data(); mergeHistory(d.sessions); if (d.done) Object.assign(S.done, d.done); if (d.nick && !S.nick) S.nick = String(d.nick).slice(0, 12); saveLocal(); }
       } catch (e) {}
     }
@@ -59,12 +59,12 @@ function cloudWrite(fn) { Data.queue = Data.queue.then(fn).catch(() => { Data.wr
 function pushScores() {
   if (!Data.db || !Data.uid || Data.canWrite === false || !Object.keys(Data.best).length || !S.nick) return;
   const body = { nick: S.nick, best: Data.best, updatedAt: Date.now() };
-  cloudWrite(() => Data.db.doc('scores/' + Data.uid).set(body));
+  cloudWrite(() => Data.db.doc('def-scores/' + Data.uid).set(body));
 }
 function pushProgress() {
   if (!Data.db || !Data.uid) return;
   const body = { nick: S.nick, sessions: Data.history.slice(-100), done: S.done };
-  Data.queue = Data.queue.then(() => Data.db.doc('data/users/' + Data.uid + '/progress').set(body)).catch(() => {});
+  Data.queue = Data.queue.then(() => Data.db.doc('data/users/' + Data.uid + '/def-progress').set(body)).catch(() => {});
 }
 
 // ---------- drawing helpers ----------
