@@ -1,5 +1,5 @@
 <title>役ガチャ図鑑</title>
-<meta name="claude:search" content="麻雀の役を集めるガチャと役図鑑。ガチャを引くと役のカードが出て、レア度ごとに図鑑が埋まっていく。各役の翻数、成立条件、牌の絵の手牌例を見られ、ランキングもある。ゲーム感覚で麻雀の役を覚えるアプリ。">
+<meta name="claude:search" content="麻雀の役を集めるガチャと役図鑑。ガチャを引くと役のカードが出て、レア度ごとに図鑑が埋まっていく。各役の翻数、成立条件、牌の絵の手牌例を見られ、ランキングもある。ゲーム感覚で麻雀の役を覚えるアプリ。麻雀あそび場のほかのゲームでためたメダルで引き、毎日1回無料、50回で役満確定の天井、日替わりピックアップ、ダブりのかけらで未発見の役と交換、レア度が上がる昇格演出がある。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -281,6 +281,59 @@ main{padding-block:16px 110px}
 @keyframes rwShine{to{left:130%}}
 .card.comp{border-color:var(--rsr);box-shadow:inset 0 0 0 1px var(--rsr)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;max-width:calc(100% - 32px)}
+
+/* メダル・天井・ピックアップ・かけら */
+.wallet{width:100%;max-width:420px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wallet .w{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wallet .w .k{font-size:11px;font-weight:800;color:var(--muted)}
+.wallet .w .v{display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.wallet .w .v small{font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--muted)}
+.wallet .w.pity{grid-column:1/-1}
+.pbar{height:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:4px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5A78,#FFB51F,#38C77E,#3E95E6,#A066F0);transition:width .6s}
+.wallet .w.pity .v{font-size:16px}
+.wallet .hint{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center;margin:0}
+.wallet .hint a{color:var(--felt);font-weight:800}
+.shard{display:inline-block;width:14px;height:18px;flex:none;background:linear-gradient(135deg,#9FE3FF,#5B8CFF 55%,#B48CFF);clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%)}
+.shard.lg{width:20px;height:25px}
+.btn .cost{display:inline-flex;align-items:center;gap:3px;font-size:13px;background:rgba(0,0,0,.14);border-radius:999px;padding:1px 8px 1px 3px}
+.btn .cost.free{background:var(--pop);color:#fff;padding:1px 8px}
+.btn-sub{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:1px}
+.btn.col{flex-direction:column;gap:2px;padding-block:10px}
+.btn.col .ln{display:inline-flex;align-items:center;gap:8px}
+.pickup{position:relative;overflow:hidden;background:linear-gradient(120deg,#FFF3D6,#FFE1EA);border:2px solid var(--rsr);border-radius:var(--radius);padding:14px 16px}
+@media (prefers-color-scheme:dark){.pickup{background:linear-gradient(120deg,#3A2E12,#3A1A27)}}
+:root[data-theme="dark"] .pickup{background:linear-gradient(120deg,#3A2E12,#3A1A27)}
+.pickup h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.pickup .pu{display:flex;flex-wrap:wrap;gap:8px}
+.pickup .pu span{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border-radius:12px;padding:6px 10px;font-family:var(--f-display);font-size:16px}
+.pickup .note{margin:8px 0 0}
+.pubadge{display:inline-block;background:linear-gradient(90deg,#FF5A78,#FFB51F);color:#fff;font-family:var(--f-display);font-size:11px;padding:1px 7px;border-radius:6px;letter-spacing:.04em}
+.card .pubadge{position:absolute;left:8px;top:-8px}
+.card .shardb{position:absolute;right:8px;bottom:-8px;display:inline-flex;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 7px 0 4px;font-size:11px;font-weight:800;color:var(--muted)}
+.card.locked.can{cursor:pointer;border-color:#5B8CFF;border-style:solid}
+.card.locked .trade{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800}
+.card.locked.can .trade{color:#3E6BE0}
+.shardbar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.shardbar b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--ink)}
+.trade-box{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.trade-box h3{font-size:22px}
+.trade-box p{margin:0;color:var(--muted)}
+/* 昇格演出・役満の予兆 */
+.up-txt{position:absolute;left:0;right:0;top:12px;text-align:center;font-family:var(--f-display);font-size:30px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);opacity:0;pointer-events:none;z-index:2}
+.stage.p-up .up-txt{animation:upTxt 1s ease-out forwards}
+.stage.p-shake.p-up .capsule{animation:upPop .5s cubic-bezier(.3,1.6,.5,1),shake .16s ease-in-out .5s infinite}
+.stage::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff}
+.stage.flash::after{animation:flash .45s ease-out}
+.stage.omen{background:radial-gradient(circle at 50% 40%,rgba(255,90,120,.35),rgba(62,149,230,.25) 40%,transparent 75%),var(--overlay)}
+.stage.omen .scene::before{content:"";position:absolute;inset:-30px;border-radius:50%;background:conic-gradient(#FF5A78,#FFB51F,#38C77E,#3E95E6,#A066F0,#FF5A78);filter:blur(28px);opacity:.55;animation:spin 2.4s linear infinite}
+.stage.omen .capsule{filter:drop-shadow(0 0 18px #fff)}
+.stage[data-r="SR"] .capsule{filter:drop-shadow(0 0 14px rgba(255,190,60,.9))}
+@keyframes upTxt{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes upPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.rgain{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.rgain span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -325,11 +378,19 @@ main{padding-block:16px 110px}
           <div class="chute"></div>
         </div>
       </div>
+      <div class="wallet" id="wallet">
+        <div class="w"><span class="k">メダル</span><span class="v"><span id="w-coin"></span><span id="w-medal">0</span><small>枚</small></span></div>
+        <div class="w"><span class="k">かけら</span><span class="v"><span class="shard lg" aria-hidden="true"></span><span id="w-shard">0</span><small>個</small></span></div>
+        <div class="w pity"><span class="k">天井（50回で役満確定）</span><span class="v" id="w-pity">役満確定まで あと50回</span><div class="pbar" aria-hidden="true"><i id="w-pbar"></i></div></div>
+        <p class="hint" id="w-hint"></p>
+      </div>
       <div class="btns">
-        <button class="btn main" id="pull1" type="button">1回引く</button>
-        <button class="btn alt" id="pull10" type="button">10連ガチャ</button>
+        <button class="btn main col" id="pull1" type="button"></button>
+        <button class="btn alt col" id="pull10" type="button"></button>
       </div>
     </div>
+
+    <div class="pickup" id="pickup"></div>
 
     <div class="panel">
       <h2>排出率</h2>
@@ -340,6 +401,13 @@ main{padding-block:16px 110px}
         <div><span class="rar" data-r="UR">役満</span><b>4%</b></div>
       </div>
       <p class="note" style="margin:10px 0 0">カプセルの中身は「その役が成立している和了形（14枚）」。初めて出た役は図鑑に登録されます。</p>
+      <ul class="note" style="margin:8px 0 0;padding-left:18px">
+        <li>1回 メダル10枚・10連 メダル100枚（10連はSレア以上が1つ確定）。毎日1回は無料。</li>
+        <li>メダルは、あそび場のほかのゲーム（クイズ・きほん教室・CPU対戦）で遊ぶとたまります。</li>
+        <li>役満が出ないまま50回目になると、まだ持っていない役満が確定（天井）。</li>
+        <li>ピックアップの役は、同じレア度の中で半分の確率で出ます。</li>
+        <li>もう持っている役・手牌パターンが出たら「かけら」になります（コモン1・レア2・Sレア5・役満20）。図鑑の未発見の役と交換できます。</li>
+      </ul>
     </div>
 
     <div class="panel">
@@ -364,6 +432,7 @@ main{padding-block:16px 110px}
         <button class="fbtn" type="button" data-f="miss" aria-pressed="false">未発見</button>
       </div>
     </div>
+    <div class="shardbar"><span class="shard lg" aria-hidden="true"></span><span>かけら <b id="z-shard">0</b> 個</span><span style="margin-left:auto;font-size:12px">未発見の役をタップすると、かけらと交換できます（コモン10・レア20・Sレア40・役満100）</span></div>
     <div id="zukan" class="view"></div>
   </section>
 
@@ -393,7 +462,7 @@ main{padding-block:16px 110px}
     <h2 id="gate-title">ようこそ、役ガチャへ！</h2>
     <p id="gate-text">ガチャを引いて麻雀の役を集めよう。ランキングに表示するニックネームを決めてください。</p>
     <form id="gate-form" autocomplete="off">
-      <label for="nick-input" class="note">ニックネーム（12文字まで）</label>
+      <label for="nick-input" class="note">ニックネーム（12文字まで・麻雀あそび場の全ゲーム共通）</label>
       <input id="nick-input" maxlength="12" placeholder="例：ツモ太郎" required>
       <p class="err" id="gate-err" hidden></p>
       <button class="btn main" type="submit" id="gate-ok">はじめる</button>
@@ -411,6 +480,7 @@ main{padding-block:16px 110px}
 <div class="stage" id="stage" hidden>
   <div class="scene" id="scene">
     <div class="burst"></div>
+    <p class="up-txt" id="up-txt" aria-hidden="true"></p>
     <div class="capsule"><div class="cap-top"></div><div class="cap-bot"></div></div>
   </div>
   <p class="stage-msg" id="stage-msg"></p>
@@ -1064,6 +1134,126 @@ main{padding-block:16px 110px}
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
+<script data-mj="profile">
+/* mahjong-kit profile.js — 麻雀あそび場の共通プロフィール `MJP`
+ * ・ニックネームを全ゲームで1つにする（最初の1回だけ聞く。どこで変えても全ゲームに反映）
+ * ・メダル：各ゲームで遊ぶとたまり、役ガチャで使う
+ * 保存：localStorage 'mj-profile-v1'（同じページの全ゲームで共有）＋ クラウド data/users/{uid}/profile
+ * メダルは「もらった合計 earned」と「使った合計 spent」を別々に持つ。どちらも増えるだけなので、
+ * 端末とクラウドの値は大きいほうを取るだけで安全にまとまる。残り = earned - spent。
+ */
+(function (root) {
+  'use strict';
+  var KEY = 'mj-profile-v1', NICK_MAX = 12, START_BONUS = 30;
+  var listeners = [], cloud = { db: null, uid: null, queue: Promise.resolve(), last: '' };
+
+  function int(v) { v = Math.floor(Number(v) || 0); return v > 0 ? v : 0; }
+  function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, NICK_MAX); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function norm(o) {
+    o = o && typeof o === 'object' ? o : {};
+    return {
+      nick: clean(o.nick), nickAt: Number(o.nickAt) || 0,
+      earned: int(o.earned), spent: int(o.spent),
+      log: Array.isArray(o.log) ? o.log.filter(function (x) { return x && x.at; }).slice(-30) : [],
+      daily: String(o.daily || ''), started: !!o.started
+    };
+  }
+  function readLocal() { try { return norm(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return norm(null); } }
+  var P = readLocal();
+  if (!P.started) { P.started = true; P.earned += START_BONUS; P.log.push({ at: Date.now(), n: START_BONUS, why: 'はじめてボーナス' }); writeLocal(); }
+
+  function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+  function changed() { writeLocal(); listeners.forEach(function (f) { try { f(api); } catch (e) {} }); pushCloud(); }
+
+  // 他のタブで変わったら取り込む
+  try { root.addEventListener('storage', function (e) { if (e.key === KEY) { P = readLocal(); listeners.forEach(function (f) { try { f(api); } catch (er) {} }); } }); } catch (e) {}
+
+  function merge(r) {
+    r = norm(r);
+    var before = JSON.stringify(P);
+    if (r.nick && (!P.nick || r.nickAt > P.nickAt)) { P.nick = r.nick; P.nickAt = r.nickAt; }
+    P.earned = Math.max(P.earned, r.earned); P.spent = Math.max(P.spent, r.spent);
+    if (r.daily > P.daily) P.daily = r.daily;
+    var seen = {}; P.log = P.log.concat(r.log).filter(function (x) { var k = x.at + ':' + x.n; if (seen[k]) return false; seen[k] = 1; return true; })
+      .sort(function (a, b) { return a.at - b.at; }).slice(-30);
+    return JSON.stringify(P) !== before;
+  }
+  function pushCloud() {
+    if (!cloud.db || !cloud.uid) return;
+    cloud.queue = cloud.queue.then(function () {
+      var body = JSON.stringify(P);
+      if (body === cloud.last) return;
+      return cloud.db.doc('data/users/' + cloud.uid + '/profile').set(JSON.parse(body)).then(function () { cloud.last = body; });
+    }).catch(function () {});
+  }
+
+  // ---- メダル獲得の表示（どのゲームでも同じ見た目） ----
+  var cssDone = false;
+  function css() {
+    if (cssDone || !root.document) return; cssDone = true;
+    var s = document.createElement('style');
+    s.textContent = '.mjp-pop{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;' +
+      'display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:#1B2B24;color:#fff;' +
+      'font:800 14px/1.2 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);' +
+      'transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}' +
+      '.mjp-pop.on{transform:translate(-50%,0)}.mjp-pop small{font-weight:700;opacity:.75;font-size:12px}' +
+      '.mjp-coin{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;' +
+      'background:radial-gradient(circle at 35% 30%,#FFE9A0,#E3B341 55%,#B8860B);color:#6B4A00;font-size:13px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}' +
+      '.mjp-coin.sm{width:18px;height:18px;font-size:10px;vertical-align:-3px}';
+    document.head.appendChild(s);
+  }
+  function pop(n, why) {
+    if (!root.document || !document.body) return;
+    css();
+    var el = document.createElement('div'); el.className = 'mjp-pop'; el.setAttribute('role', 'status');
+    var c = document.createElement('span'); c.className = 'mjp-coin'; c.textContent = 'M';
+    var t = document.createElement('span'); t.textContent = '+' + n + ' メダル ';
+    var sm = document.createElement('small'); sm.textContent = why || ''; t.appendChild(sm);
+    el.appendChild(c); el.appendChild(t); document.body.appendChild(el);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    setTimeout(function () { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 400); }, 2600);
+  }
+
+  var api = {
+    NICK_MAX: NICK_MAX,
+    nick: function () { return P.nick; },
+    /** ニックネームを決める・変える（空なら false） */
+    setNick: function (v) { v = clean(v); if (!v) return false; if (v !== P.nick) { P.nick = v; P.nickAt = Date.now(); changed(); } return true; },
+    /** 共通のニックネームがまだ無いときだけ、ゲームに残っていた名前を引き継ぐ */
+    adoptNick: function (v) { v = clean(v); if (!P.nick && v) { P.nick = v; P.nickAt = 1; changed(); } return P.nick; },
+    medals: function () { return Math.max(0, P.earned - P.spent); },
+    earned: function () { return P.earned; },
+    log: function () { return P.log.slice(); },
+    /** メダルをもらう。n は整数。表示も出す（quiet で出さない） */
+    earn: function (n, why, quiet) {
+      n = int(n); if (!n) return 0;
+      P.earned += n; P.log.push({ at: Date.now(), n: n, why: String(why || '').slice(0, 24) }); P.log = P.log.slice(-30);
+      changed(); if (!quiet) pop(n, why); return n;
+    },
+    /** メダルを使う。足りなければ false */
+    spend: function (n) { n = int(n); if (api.medals() < n) return false; P.spent += n; changed(); return true; },
+    /** 今日の1回（無料ガチャなど）がまだ使えるか */
+    dailyReady: function () { return P.daily !== today(); },
+    useDaily: function () { if (!api.dailyReady()) return false; P.daily = today(); changed(); return true; },
+    onChange: function (f) { listeners.push(f); },
+    /** ゲームの initCloud で db と uid が取れたら呼ぶ。クラウドの値とまとめる */
+    attachCloud: function (db, uid) {
+      if (!db || !uid || cloud.uid === uid) return Promise.resolve();
+      cloud.db = db; cloud.uid = uid;
+      return db.doc('data/users/' + uid + '/profile').get().then(function (snap) {
+        var d = snap.exists ? snap.data() : null;
+        if (d) cloud.last = JSON.stringify(norm(d));
+        if (d && merge(d)) { writeLocal(); listeners.forEach(function (f) { try { f(api); } catch (e) {} }); }
+        pushCloud();
+      }).catch(function () {});
+    },
+    coinHTML: function (sm) { css(); return '<span class="mjp-coin' + (sm ? ' sm' : '') + '" aria-hidden="true">M</span>'; }
+  };
+  root.MJP = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>
 /*DATA-START*/
 // hands: 手牌の例（2〜3パターン）。cl = 門前部分（和了牌を含む）, win = 和了牌, m = 鳴き/カン, tsumo, round/seat: 1東 2南 3西 4北（省略時 東場・南家）, f = 状況フラグ
@@ -1417,7 +1607,15 @@ function detailHTML(y,{isNew=false,isNewPat=false,count=0,hi=0}={}){
 }
 
 /* ---------- state ---------- */
-const S={nick:"",got:{},seen:{},pulls:0,at:0};
+const S={nick:"",got:{},seen:{},pulls:0,at:0,pity:0,shards:0,v:3}; // v は端末保存（lsSet）でも、かけらの形式を見分けるのに使う
+// メダル（共通プロフィール MJP）・天井・ピックアップ・かけら
+const COST1=10, COST10=100, PITY=50;
+const SHARD={C:1,R:2,SR:5,UR:20};     // ダブったときにもらえるかけら
+const TRADE={C:10,R:20,SR:40,UR:100}; // 未発見の役と交換するのに要るかけら
+// 今日のピックアップ：Sレアと役満から1つずつ。日付で決まるので、同じ日はだれでも同じ役
+const PICK=(()=>{ const d=new Date(); const seed=d.getFullYear()*400+(d.getMonth()+1)*32+d.getDate();
+  const sr=YAKU.filter(y=>y.r==="SR"), ur=YAKU.filter(y=>y.r==="UR");
+  return {SR:sr[(seed*7+3)%sr.length], UR:ur[(seed*13+5)%ur.length]}; })();
 // seen[id] = 見たパターンのビット（例1=1, 例2=2, 例3=4）
 const isSeen=(id,i)=>((S.seen[id]||0)>>i&1)===1;
 const firstSeen=id=>{const y=BYID[id];for(let i=0;i<y.hands.length;i++) if(isSeen(id,i)) return i; return 0;};
@@ -1433,10 +1631,15 @@ function lsSet(){try{localStorage.setItem(LKEY(),JSON.stringify(S));}catch(e){}}
 function load(d){ if(!d||typeof d!=="object") return; S.nick=String(d.nick||"").slice(0,12); S.got={}; const g=d.got&&typeof d.got==="object"?d.got:{}; for(const id in g){ if(BYID[id]) S.got[id]=Math.max(0,Math.floor(Number(g[id])||0)); } S.pulls=Math.max(0,Math.floor(Number(d.pulls)||0)); S.at=Number(d.at)||0;
   // 以前の記録（パターン情報なし）は、当時唯一だった「例1」を見たものとして扱う
   S.seen={}; const sn=d.seen&&typeof d.seen==="object"?d.seen:{};
-  for(const y of YAKU){ let v=Math.floor(Number(sn[y.id])||0)&((1<<y.hands.length)-1); if(S.got[y.id]>0&&!v) v=1; if(v) S.seen[y.id]=v; } }
+  for(const y of YAKU){ let v=Math.floor(Number(sn[y.id])||0)&((1<<y.hands.length)-1); if(S.got[y.id]>0&&!v) v=1; if(v) S.seen[y.id]=v; }
+  S.pity=Math.min(PITY-1,Math.max(0,Math.floor(Number(d.pity)||0)));
+  // かけらは v3 から。それより前の記録は、これまでのダブり（新しい役でも新しいパターンでもなかった回）から計算して渡す
+  if(Number(d.v)>=3) S.shards=Math.max(0,Math.floor(Number(d.shards)||0));
+  else S.shards=YAKU.reduce((a,y)=>a+Math.max(0,(S.got[y.id]||0)-seenCount(y.id))*SHARD[y.r],0);
+}
 const owned=()=>YAKU.filter(y=>S.got[y.id]>0).length;
 const ownedUR=()=>YAKU.filter(y=>y.r==="UR"&&S.got[y.id]>0).length;
-function docBody(){return {nick:S.nick,got:S.got,seen:S.seen,pulls:S.pulls,n:owned(),ur:ownedUR(),pn:patOwned(),at:S.at||Date.now(),v:2};}
+function docBody(){return {nick:S.nick,got:S.got,seen:S.seen,pulls:S.pulls,n:owned(),ur:ownedUR(),pn:patOwned(),at:S.at||Date.now(),pity:S.pity,shards:S.shards,v:3};}
 
 let saving=false, dirty=false;
 async function save(){
@@ -1458,7 +1661,23 @@ async function save(){
 /* ---------- random ---------- */
 function rnd(){ try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();} }
 function pickRarity(){ let x=rnd()*100; for(const r of ["UR","SR","R","C"]){ if(x<RAR[r].w) return r; x-=RAR[r].w; } return "C"; }
-function pullOne(){ const r=pickRarity(); const pool=YAKU.filter(y=>y.r===r); const y=pool[Math.floor(rnd()*pool.length)]; const hi=Math.floor(rnd()*y.hands.length); const isNew=!(S.got[y.id]>0); const isNewPat=!isNew&&!isSeen(y.id,hi); const wasComp=seenCount(y.id)===y.hands.length; S.got[y.id]=(S.got[y.id]||0)+1; S.seen[y.id]=(S.seen[y.id]||0)|(1<<hi); S.pulls++; const completed=!wasComp&&seenCount(y.id)===y.hands.length; return {y,isNew,isNewPat,hi,completed}; }
+const pickFrom=a=>a[Math.floor(rnd()*a.length)];
+// minR：このレア度以上を確定（10連の最後の1回）。天井（役満なしで50回目）なら、まだ持っていない役満を優先
+function pullOne(minR){
+  let r, ceiling=false;
+  if(S.pity>=PITY-1){ r="UR"; ceiling=true; }
+  else { r=pickRarity(); if(minR&&RORDER.indexOf(r)<RORDER.indexOf(minR)) r=minR; }
+  const pool=YAKU.filter(y=>y.r===r);
+  let y;
+  if(ceiling){ const miss=pool.filter(x=>!(S.got[x.id]>0)); y=pickFrom(miss.length?miss:pool); }
+  else y=(PICK[r]&&rnd()<0.5)?PICK[r]:pickFrom(pool);
+  S.pity=r==="UR"?0:S.pity+1;
+  const hi=Math.floor(rnd()*y.hands.length); const isNew=!(S.got[y.id]>0); const isNewPat=!isNew&&!isSeen(y.id,hi); const wasComp=seenCount(y.id)===y.hands.length;
+  S.got[y.id]=(S.got[y.id]||0)+1; S.seen[y.id]=(S.seen[y.id]||0)|(1<<hi); S.pulls++;
+  const completed=!wasComp&&seenCount(y.id)===y.hands.length;
+  const shard=(!isNew&&!isNewPat)?SHARD[r]:0; S.shards+=shard;
+  return {y,isNew,isNewPat,hi,completed,ceiling,pick:PICK[r]===y,shard};
+}
 
 /* ---------- UI helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -1471,6 +1690,31 @@ function renderHeader(){
   $("s-pulls").textContent=S.pulls; $("s-ur").textContent=ownedUR()+" / "+YAKU.filter(y=>y.r==="UR").length;
   $("s-pat").textContent=patOwned()+" / "+PAT_TOTAL;
   $("s-comp").textContent=YAKU.filter(y=>seenCount(y.id)===y.hands.length).length+" / "+TOTAL;
+  renderWallet();
+}
+// メダル・かけら・天井と、引くボタン（値段つき）
+function costHTML(n){ return n===0?'<span class="cost free">無料</span>':`<span class="cost">${MJP.coinHTML(true)}${n}</span>`; }
+function pullCost(n){ return n===1?(MJP.dailyReady()?0:COST1):COST10; }
+function renderWallet(){
+  const m=MJP.medals();
+  if(!$("w-coin").firstChild) $("w-coin").innerHTML=MJP.coinHTML();
+  $("w-medal").textContent=m; $("w-shard").textContent=S.shards; $("z-shard").textContent=S.shards;
+  const left=PITY-S.pity;
+  $("w-pity").textContent=left<=1?"次の1回は役満確定！":`役満確定まで あと${left}回`;
+  $("w-pbar").style.width=Math.round(S.pity/(PITY-1)*100)+"%";
+  const c1=pullCost(1);
+  $("pull1").innerHTML=`<span class="ln">${c1===0?"今日の無料ガチャ":"1回引く"} ${costHTML(c1)}</span>`;
+  $("pull10").innerHTML=`<span class="ln">10連ガチャ ${costHTML(COST10)}</span><span class="btn-sub">Sレア以上1つ確定</span>`;
+  const loading=mode==="loading";
+  $("pull1").disabled=loading||(c1>m); $("pull10").disabled=loading||(COST10>m);
+  const h=$("w-hint");
+  if(c1>m) h.innerHTML=`メダルが足りません（あと${c1-m}枚）。<a href="../index.html">あそび場</a>のクイズや教室で遊ぶとたまります。明日になると1回無料で引けます。`;
+  else if(COST10>m) h.innerHTML=`10連まであと${COST10-m}枚。<a href="../index.html">あそび場</a>のゲームでメダルを集めよう。`;
+  else h.textContent="";
+}
+function renderPickup(){
+  const pu=[PICK.SR,PICK.UR];
+  $("pickup").innerHTML=`<h2><span class="pubadge">PICK UP</span>今日のピックアップ</h2><div class="pu">${pu.map(y=>`<span>${rarBadge(y.r)}${y.name}</span>`).join("")}</div><p class="note">今日だけ、この2つの役が出やすくなっています（同じレア度の中で50%）。日付が変わると入れ替わります。</p>`;
 }
 function renderNote(){
   const el=$("save-note");
@@ -1482,16 +1726,20 @@ function patDots(y){
   const n=seenCount(y.id), all=y.hands.length;
   return `<span class="pdots${n===all?" full":""}" title="見つけたパターン ${n}/${all}" aria-label="見つけたパターン ${n}/${all}">${y.hands.map((_,i)=>`<i class="${isSeen(y.id,i)?"on":""}"></i>`).join("")}</span>`;
 }
-function miniCard(y,{isNew=false,isNewPat=false,locked=false,count=0,hi=0}={}){
-  if(locked) return `<div class="card locked" aria-label="未発見の${RAR[y.r].label}の役"><div>${rarBadge(y.r)}</div><div class="nm">？？？</div><div class="sil">${[0,0,0,0].map(()=>tileSVG(-1)).join("")}</div><div class="ft"><span>未発見</span></div></div>`;
-  const badge=isNew?'<span class="newb">NEW!</span>':isNewPat?'<span class="newb pat-new">NEWパターン</span>':"";
+function miniCard(y,{isNew=false,isNewPat=false,locked=false,count=0,hi=0,pick=false,shard=0}={}){
+  if(locked){
+    // 未発見の役は、かけらがたまっていればタップで交換できる
+    const can=S.shards>=TRADE[y.r];
+    return `<button type="button" class="card locked${can?" can":""}" data-trade="${y.id}" aria-label="未発見の${RAR[y.r].label}の役。かけら${TRADE[y.r]}個で交換"><div>${rarBadge(y.r)}</div><div class="nm">？？？</div><div class="sil">${[0,0,0,0].map(()=>tileSVG(-1)).join("")}</div><div class="ft"><span class="trade"><span class="shard" aria-hidden="true"></span>${TRADE[y.r]}で交換</span></div></button>`;
+  }
+  const badge=(isNew?'<span class="newb">NEW!</span>':isNewPat?'<span class="newb pat-new">NEWパターン</span>':"")+(pick?'<span class="pubadge">PICK UP</span>':"")+(shard?`<span class="shardb"><span class="shard" aria-hidden="true"></span>+${shard}</span>`:"");
   const comp=seenCount(y.id)===y.hands.length;
   return `<button type="button" class="card${comp?" comp":""}" data-id="${y.id}" data-hi="${hi}">${badge}<div class="top-row">${rarBadge(y.r)}${count?`<span class="cnt-x">×${count}</span>`:""}</div><div class="nm">${y.name}</div><div class="kn">${y.kana}</div><div class="ft"><span>${y.ym?"役満":y.c+"翻"}</span>${patDots(y)}</div></button>`;
 }
 function renderLast(){
   const box=$("last-box");
   if(!lastResults.length){ box.innerHTML=`<p class="note" style="margin:0">まだガチャを引いていません。まずは「1回引く」を押してみよう！</p>`; return; }
-  box.innerHTML=`<p class="note" style="margin:0 0 8px">直前の結果</p><div class="multi">${lastResults.map(r=>miniCard(r.y,{isNew:r.isNew,isNewPat:r.isNewPat,count:S.got[r.y.id],hi:r.hi})).join("")}</div>`;
+  box.innerHTML=`<p class="note" style="margin:0 0 8px">直前の結果</p><div class="multi">${lastResults.map(r=>miniCard(r.y,{isNew:r.isNew,isNewPat:r.isNewPat,count:S.got[r.y.id],hi:r.hi,pick:r.pick,shard:r.shard})).join("")}</div>`;
 }
 let zf="all";
 function renderZukan(){
@@ -1548,8 +1796,30 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("reward").h
 document.addEventListener("click",e=>{
   const p=e.target.closest("button.pat[data-hi]");
   if(p){ play(snd.click); const d=p.closest(".detail"); const y=d&&BYID[d.dataset.id]; if(y){ d.querySelector(".patwrap").innerHTML=patHTML(y,+p.dataset.hi||0); const nb=d.querySelector(`.pat[data-hi="${p.dataset.hi}"]`); if(nb) nb.focus(); } return; }
+  const tr=e.target.closest("button.card[data-trade]"); if(tr){ play(snd.click); openTrade(tr.dataset.trade); return; }
+  const go=e.target.closest("[data-trade-go]"); if(go){ doTrade(go.dataset.tradeGo); return; }
   const c=e.target.closest("button.card[data-id]"); if(c) openDetail(c.dataset.id,{hi:+c.dataset.hi||0});
 });
+// かけら交換：未発見の役を、かけらで手に入れる（中身は交換するまで ？？？ のまま）
+function openTrade(id){
+  const y=BYID[id]; if(!y||S.got[id]>0) return;
+  const need=TRADE[y.r], can=S.shards>=need;
+  $("modal-body").innerHTML=`<div class="trade-box"><div>${rarBadge(y.r)}</div><h3>？？？ と交換</h3>
+    <p>まだ見つけていない${RAR[y.r].label}の役です。<br>かけら <b>${need}</b> 個で手に入ります。（いま ${S.shards} 個）</p>
+    ${can?`<button class="btn alt" type="button" data-trade-go="${y.id}"><span class="shard" aria-hidden="true"></span> ${need}個で交換する</button>`:`<p class="err">かけらがあと ${need-S.shards} 個足りません。ガチャでダブると、かけらがたまります。</p>`}</div>`;
+  $("modal").hidden=false; $("modal-x").focus();
+}
+function doTrade(id){
+  const y=BYID[id]; if(!y||S.got[id]>0||S.shards<TRADE[y.r]) return;
+  S.shards-=TRADE[y.r];
+  const hi=Math.floor(rnd()*y.hands.length);
+  S.got[id]=1; S.seen[id]=(S.seen[id]||0)|(1<<hi); S.at=Date.now();
+  const completed=seenCount(id)===y.hands.length;
+  save(); renderAll();
+  play((b,t)=>{ snd.pop(b,t); snd.chime(b,t+.08,y.r); snd.newYaku(b,t+.5); });
+  $("modal-body").innerHTML=detailHTML(y,{isNew:true,count:1,hi});
+  if(completed) setTimeout(()=>showReward({comp:[y],grand:patOwned()===PAT_TOTAL}),600);
+}
 
 /* ---------- gacha stage ---------- */
 let stageTimers=[], busy=false;
@@ -1599,6 +1869,8 @@ const snd={
   },
   newYaku(b,t){ SFX.tone(b,NOTE(88),t,.12,{vol:.18}); SFX.tone(b,NOTE(93),t+.11,.35,{vol:.2}); },
   newPat(b,t){ SFX.tone(b,NOTE(91),t,.3,{vol:.16}); },
+  // 昇格：上がっていく音＋きらきら。役満への昇格は低い音も重ねる
+  upgrade(b,t,r){ [60,64,67,72,76].forEach((m,i)=>SFX.tone(b,NOTE(m+(r==="UR"?7:0)),t+i*.05,.25,{type:"square",vol:.06})); SFX.noise(b,t,.35,{vol:.25,type:"highpass",freq:3000}); snd.sparkle(b,t+.2,r==="UR"?18:10,.7); if(r==="UR") SFX.tone(b,NOTE(36),t,.9,{type:"sawtooth",vol:.08,to:NOTE(48)}); },
   fanfare(b,t,grand){
     const ph=[[72,.12],[72,.12],[72,.12],[76,.36],[74,.12],[77,.12],[79,.5]];
     let x=t; for(const [m,d] of ph){ SFX.tone(b,NOTE(m),x,d+.08,{type:"square",vol:.07}); SFX.tone(b,NOTE(m),x,d+.1,{vol:.16}); x+=d; }
@@ -1719,31 +1991,58 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) BGM.stop(
 function play(fn,...args){ const b=SFX.bus(); if(!b) return null; fn(b,SFX.now(),...args); return b; }
 let stageBus=null, stageTop="C", stageStart=0, stageOpenAt=0;
 function doPull(n){
-  if(busy) return; busy=true;
+  if(busy||mode==="loading") return;
+  // 支払い：1回は毎日1回だけ無料、それ以外はメダル
+  const cost=pullCost(n);
+  if(cost>MJP.medals()){ toast(`メダルが足りません（あと${cost-MJP.medals()}枚）。あそび場のゲームで遊ぶとたまります。`); renderWallet(); return; }
+  if(cost===0) MJP.useDaily(); else MJP.spend(cost);
+  busy=true;
   const before=owned(), patBefore=patOwned();
-  const res=[]; for(let i=0;i<n;i++) res.push(pullOne());
+  // 10連は、最後の1回までSレア以上が出ていなければ、最後をSレア以上にする
+  const res=[]; for(let i=0;i<n;i++) res.push(pullOne(n===10&&i===9&&!res.some(r=>RORDER.indexOf(r.y.r)>=2)?"SR":null));
   if(owned()>before) S.at=Date.now();
   const comp=res.filter(r=>r.completed).map(r=>r.y);
   const grand=patBefore<PAT_TOTAL&&patOwned()===PAT_TOTAL;
   pendingReward=(comp.length||grand)?{comp,grand}:null;
   lastResults=res; save(); renderAll();
   const top=res.reduce((m,r)=>RORDER.indexOf(r.y.r)>RORDER.indexOf(m)?r.y.r:m,"C");
-  const st=$("stage"); st.dataset.r=top; st.className="stage"; st.hidden=false;
-  $("stage-msg").textContent={C:"コモン！",R:"レア！",SR:"スーパーレア！！",UR:"激レア！ 役満だ！！"}[top];
+  const ceiling=res.some(r=>r.ceiling);
+  // 演出：Sレア・役満は、ときどき低いレア度の色で落ちてきて、揺れている途中で色が変わる（昇格）。
+  // 役満は昇格しないときは、最初から虹色の予兆が出る。天井のときは「天井到達」を出す。
+  let from=top;
+  if(!ceiling&&top==="SR"&&rnd()<.45) from="R";
+  if(!ceiling&&top==="UR"&&rnd()<.6) from=rnd()<.5?"R":"SR";
+  const upgrade=from!==top, omen=top==="UR"&&!upgrade;
+  const st=$("stage"); st.dataset.r=from; st.className="stage"+(omen?" omen":""); st.hidden=false;
+  $("stage-msg").textContent=ceiling?"天井到達！ 役満確定！！":{C:"コモン！",R:"レア！",SR:"スーパーレア！！",UR:"激レア！ 役満だ！！"}[top];
+  $("up-txt").textContent="";
   $("result").innerHTML=resultHTML(res);
   $("machine").classList.add("spin");
-  st.style.setProperty("--shakes",{C:2,R:3,SR:5,UR:8}[top]);
   const at=(ms,fn)=>stageTimers.push(setTimeout(fn,ms));
-  const shakeMs={C:320,R:480,SR:800,UR:1280}[top];
+  const baseShake={C:320,R:480,SR:800,UR:1280}[top];
+  const upAt=upgrade?Math.round(baseShake*.5):0, upLen=upgrade?900:0;   // 昇格は揺れの途中、昇格したら少し長く揺らす
+  const shakeMs=baseShake+upLen;
+  st.style.setProperty("--shakes",Math.round(shakeMs/160));
   BGM.duck(.3);
   stageTop=top; stageStart=performance.now(); stageOpenAt=reduce?0:700+shakeMs; stageBus=SFX.bus();
   if(stageBus){ const t=SFX.now();
     if(reduce){ snd.pop(stageBus,t); snd.chime(stageBus,t+.08,top); }
-    else { snd.crank(stageBus,t); snd.drop(stageBus,t+.6); snd.rattle(stageBus,t+.7,shakeMs/160); const o=t+(700+shakeMs)/1000; snd.pop(stageBus,o); snd.chime(stageBus,o+.08,top); }
+    else {
+      snd.crank(stageBus,t); snd.drop(stageBus,t+.6); snd.rattle(stageBus,t+.7,shakeMs/160);
+      if(omen) snd.sparkle(stageBus,t+.65,16,1.2);
+      if(upgrade){ const u=t+(700+upAt)/1000; snd.upgrade(stageBus,u,top); }
+      const o=t+(700+shakeMs)/1000; snd.pop(stageBus,o); snd.chime(stageBus,o+.08,top);
+    }
   }
   if(reduce){ finishStage(false); return; }
   at(30,()=>st.classList.add("p-drop"));
-  at(700,()=>{st.classList.remove("p-drop");st.classList.add("p-shake");});
+  if(ceiling) at(200,()=>{ $("up-txt").textContent="天井到達！"; st.classList.add("p-up"); });
+  at(700,()=>{st.classList.remove("p-drop","p-up");st.classList.add("p-shake");});
+  if(upgrade) at(700+upAt,()=>{
+    st.dataset.r=top; $("up-txt").textContent=top==="UR"?"役満…！？":"昇格！";
+    st.classList.remove("p-up","flash"); void st.offsetWidth; st.classList.add("p-up","flash");
+    if(top==="UR") st.classList.add("omen");
+  });
   at(700+shakeMs,()=>{st.classList.remove("p-shake");st.classList.add("p-open");});
   at(700+shakeMs+(top==="UR"?1700:1100),finishStage);
 }
@@ -1757,9 +2056,10 @@ function finishStage(skipped){
   }
   if(lastResults.some(r=>r.isNew)) play((b,t)=>snd.newYaku(b,t+delay));
   else if(lastResults.some(r=>r.isNewPat)) play((b,t)=>snd.newPat(b,t+delay));
-  const st=$("stage"); st.classList.remove("p-drop","p-shake","p-open"); st.classList.add("done");
+  const st=$("stage"); st.classList.remove("p-drop","p-shake","p-open","p-up","flash","omen"); st.classList.add("done"); st.dataset.r=stageTop;
   $("stage-skip").hidden=true; $("stage-msg").style.opacity="";
   $("machine").classList.remove("spin");
+  renderAgain();
   const b=st.querySelector("[data-act='again']"); if(b) b.focus();
   if(pendingReward){ const pr=pendingReward; pendingReward=null; setTimeout(()=>showReward(pr),reduce?0:350); }
 }
@@ -1813,8 +2113,18 @@ function closeStage(){ BGM.duck(1); const st=$("stage"); st.hidden=true; st.clas
 function resultHTML(res){
   let body;
   if(res.length===1){ const {y,isNew,isNewPat,hi}=res[0]; body=`<div class="sheet">${detailHTML(y,{isNew,isNewPat,count:S.got[y.id],hi})}</div>`; }
-  else { const nNew=res.filter(r=>r.isNew).length, nPat=res.filter(r=>r.isNewPat).length; body=`<div class="sheet"><h3 style="font-size:22px;margin-bottom:4px">10連の結果</h3><p class="note" style="margin:0 0 12px">NEW!は${nNew}種、NEWパターンは${nPat}個。カードをタップすると、出た手牌と解説が見られます。</p><div class="multi">${res.map(r=>miniCard(r.y,{isNew:r.isNew,isNewPat:r.isNewPat,count:S.got[r.y.id],hi:r.hi})).join("")}</div></div>`; }
-  return body+`<div class="rbtns"><button class="btn main" type="button" data-act="again">${res.length===1?"もう1回引く":"もう10連引く"}</button><button class="btn ghost" type="button" data-act="zukan">図鑑を見る</button><button class="btn ghost" type="button" data-act="close">閉じる</button></div>`;
+  else { const nNew=res.filter(r=>r.isNew).length, nPat=res.filter(r=>r.isNewPat).length; body=`<div class="sheet"><h3 style="font-size:22px;margin-bottom:4px">10連の結果</h3><p class="note" style="margin:0 0 12px">NEW!は${nNew}種、NEWパターンは${nPat}個。カードをタップすると、出た手牌と解説が見られます。</p><div class="multi">${res.map(r=>miniCard(r.y,{isNew:r.isNew,isNewPat:r.isNewPat,count:S.got[r.y.id],hi:r.hi,pick:r.pick,shard:r.shard})).join("")}</div></div>`; }
+  // かけら・ピックアップ・天井の残り
+  const sh=res.reduce((a,r)=>a+r.shard,0), pk=res.filter(r=>r.pick).length, left=PITY-S.pity;
+  const gain=[sh?`<span><span class="shard" aria-hidden="true"></span>かけら +${sh}（合計${S.shards}）</span>`:"", pk?`<span><span class="pubadge">PICK UP</span>${pk}つ</span>`:"", `<span>役満確定まで あと${left}回</span>`].join("");
+  return body+`<div class="rgain">${gain}</div><div class="rbtns"><button class="btn main" type="button" data-act="again"></button><button class="btn ghost" type="button" data-act="zukan">図鑑を見る</button><button class="btn ghost" type="button" data-act="close">閉じる</button></div>`;
+}
+// 結果画面の「もう1回」ボタン：値段を表示し、メダルが足りなければ押せなくする
+function renderAgain(){
+  const b=$("stage").querySelector("[data-act='again']"); if(!b) return;
+  const n=lastResults.length, c=pullCost(n);
+  b.innerHTML=`${n===1?"もう1回引く":"もう10連引く"} ${costHTML(c)}`;
+  b.disabled=c>MJP.medals();
 }
 $("stage").addEventListener("click",e=>{
   const st=$("stage");
@@ -1832,7 +2142,7 @@ $("pull10").addEventListener("click",()=>doPull(10));
 function showGate(edit){
   $("gate-tiles").innerHTML=[0,9,18,27,31,32,33].map(t=>tileSVG(t)).join("");
   $("gate-title").textContent=edit?"ニックネームを変更":"ようこそ、役ガチャへ！";
-  $("gate-text").textContent=edit?"ランキングに表示される名前を変更できます。":"ガチャを引いて麻雀の役を集めよう。ランキングに表示するニックネームを決めてください。";
+  $("gate-text").textContent=edit?"ランキングに表示される名前を変更できます。麻雀あそび場の全ゲームの名前も変わります。":"ガチャを引いて麻雀の役を集めよう。ランキングに表示するニックネームを決めてください。";
   $("gate-ok").textContent=edit?"変更する":"はじめる";
   $("nick-input").value=S.nick; $("gate-err").hidden=true; $("gate").hidden=false; $("gate").dataset.edit=edit?"1":"";
   setTimeout(()=>$("nick-input").focus(),50);
@@ -1841,7 +2151,7 @@ $("gate-form").addEventListener("submit",e=>{
   e.preventDefault();
   const v=$("nick-input").value.replace(/\s+/g," ").trim().slice(0,12);
   if(!v){ $("gate-err").textContent="ニックネームを入力してください。"; $("gate-err").hidden=false; return; }
-  S.nick=v; if(!S.at) S.at=Date.now(); $("gate").hidden=true; save(); renderAll();
+  MJP.setNick(v); S.nick=MJP.nick(); if(!S.at) S.at=Date.now(); $("gate").hidden=true; save(); renderAll();
 });
 $("gate").addEventListener("click",e=>{ if(e.target.id==="gate"&&$("gate").dataset.edit) $("gate").hidden=true; });
 $("me-btn").addEventListener("click",()=>{ if(mode!=="loading") showGate(true); });
@@ -1850,6 +2160,7 @@ $("me-btn").addEventListener("click",()=>{ if(mode!=="loading") showGate(true); 
 function withTimeout(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r("__timeout"),ms))]);}
 async function boot(){
   renderAll();
+  renderPickup();
   $("pull1").disabled=$("pull10").disabled=true;
   $("me-name").textContent="読み込み中…";
   let db=null,user=null;
@@ -1857,6 +2168,7 @@ async function boot(){
   if(db&&user){ try{ uid=await user.id(); }catch(e){ uid=null; } }
   if(db&&uid){
     dbh=db; ref=db.doc("players/"+uid);
+    MJP.attachCloud(db,uid);
     let snap=null;
     try{ snap=await withTimeout(ref.get(),10000); }catch(e){ snap=null; }
     if(snap&&snap!=="__timeout"){
@@ -1865,10 +2177,17 @@ async function boot(){
       subscribeRank();
     } else { mode="local"; const l=lsGet(); if(l) load(l); }
   } else { mode="local"; const l=lsGet(); if(l) load(l); }
-  $("pull1").disabled=$("pull10").disabled=false;
+  // ニックネームは全ゲーム共通（MJP）。ガチャに残っていた名前は、共通の名前が無いときだけ引き継ぐ
+  const had=S.nick; S.nick=MJP.adoptNick(S.nick); if(S.nick&&S.nick!==had) save();
   renderAll();
   if(!S.nick) showGate(false);
 }
+// メダルが増えた・減った、ほかのゲームで名前が変わった、などを反映する
+MJP.onChange(()=>{
+  if(mode!=="loading"&&MJP.nick()&&MJP.nick()!==S.nick){ S.nick=MJP.nick(); save(); if(!$("gate").hidden&&!$("gate").dataset.edit) $("gate").hidden=true; renderAll(); }
+  else renderWallet();
+  renderAgain();
+});
 function subscribeRank(){
   const t=setTimeout(()=>{rankSlow=true;renderRank();},10000);
   dbh.collection("players").orderBy("n","desc").limit(200).onSnapshot(snap=>{

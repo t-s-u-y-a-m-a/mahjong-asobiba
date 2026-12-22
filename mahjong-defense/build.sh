@@ -9,6 +9,7 @@ KIT=../.claude/skills/mahjong-kit
   echo '<script>'; cat src/engine.js; echo '</script>'
   echo
   echo '<script data-mj="tiles"></script>'
+  echo '<script data-mj="profile"></script>'
   echo
   echo '<script>'; cat src/app.js; echo '</script>'
 } > index.html

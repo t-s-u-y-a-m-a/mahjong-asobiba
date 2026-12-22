@@ -18,3 +18,10 @@
 db を使うページは、公開前に Artifact サーバーの `describe_capabilities` を呼んで、db の宣言（コレクションと権限）をページに付ける。テンプレートの `initCloud()` はその宣言がある前提で書かれている。
 
 実例：`mahjong-suite/score-challenge.html` の `initCloud` / `pushScores` / `pushProgress`、`mahjong-defense/src/app.js` の同名関数。
+
+## 共通プロフィール（profile.js の `MJP`）
+麻雀あそび場は1つのページ（同じ保存先）に全ゲームが入っているので、ニックネームとメダルは `MJP` で全ゲーム共通にしている。新しいゲームも各自でニックネームを持たずにこれを使う。
+- 保存先：localStorage `mj-profile-v1` と クラウド `data/users/{uid}/profile`。ゲームの initCloud で db と uid が取れたら `MJP.attachCloud(db, uid)` を呼ぶ
+- ニックネーム：起動時に `S.nick = MJP.adoptNick(以前このゲームに保存していた名前)`（共通の名前が無いときだけ引き継ぐ）。変更は `MJP.setNick(v)`。`MJP.onChange(fn)` で、ほかのゲームやクラウドで変わった名前を受け取り、ランキングの名前も書き直す
+- メダル：遊び終わりに `MJP.earn(枚数, '理由')`（画面上に「+N メダル」が出る）。目安は1回遊ぶと3枚＋正解1問につき1枚、自己ベストで＋5枚。使うのは役ガチャだけ（`MJP.spend` / 毎日1回無料 `MJP.useDaily`）
+- メダルは「もらった合計」と「使った合計」を別々に持ち、端末とクラウドは大きいほうを取ってまとめる（どちらも増えるだけなので食い違わない）

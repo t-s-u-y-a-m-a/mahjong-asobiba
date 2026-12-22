@@ -19,7 +19,8 @@ const Data = { db: null, user: null, uid: null, best: {}, history: [], ranking: 
 const LS = 'mjdef-v1';
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ nick: S.nick, best: Data.best, history: Data.history.slice(-100), done: S.done })); } catch (e) {} }
-(() => { const l = loadLocal(); S.nick = l.nick || ''; Data.best = l.best || {}; Data.history = l.history || []; S.done = l.done || {}; })();
+// ニックネームは全ゲーム共通（mahjong-kit profile.js の MJP）。以前この画面で決めた名前は、共通の名前が無いときだけ引き継ぐ
+(() => { const l = loadLocal(); S.nick = MJP.adoptNick(l.nick); Data.best = l.best || {}; Data.history = l.history || []; S.done = l.done || {}; })();
 
 // ----- cloud -----
 const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.time < b.time);
@@ -36,6 +37,7 @@ async function initCloud() {
     Data.db = db; Data.user = user;
     if (user) { Data.uid = await user.id(); try { Data.canWrite = await user.can('data.write'); } catch (e) {} }
     if (!db) { Data.rankState = 'off'; softRender(); return; }
+    if (Data.uid) MJP.attachCloud(db, Data.uid);
     const timer = setTimeout(() => { if (Data.rankState === 'loading') { Data.rankState = 'slow'; softRender(); } }, 10000);
     db.collection('def-scores').onSnapshot(snap => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
@@ -43,13 +45,14 @@ async function initCloud() {
       Data.rankState = 'ok';
       const mine = Data.ranking.find(r => r.id === Data.uid);
       if (mine && mine.best) LVK.forEach(k => { const b = mine.best[k]; if (b && typeof b.score === 'number' && better(b, Data.best[k])) Data.best[k] = b; });
-      if (mine && mine.nick && !S.nick) S.nick = String(mine.nick).slice(0, 12);
+      if (mine && mine.nick) S.nick = MJP.adoptNick(mine.nick);
+      if (mine && S.nick && mine.nick !== S.nick) pushScores();
       softRender();
     }, () => { clearTimeout(timer); Data.rankState = 'error'; softRender(); });
     if (Data.uid) {
       try {
         const pr = await db.doc('data/users/' + Data.uid + '/def-progress').get();
-        if (pr.exists) { const d = pr.data(); mergeHistory(d.sessions); if (d.done) Object.assign(S.done, d.done); if (d.nick && !S.nick) S.nick = String(d.nick).slice(0, 12); saveLocal(); }
+        if (pr.exists) { const d = pr.data(); mergeHistory(d.sessions); if (d.done) Object.assign(S.done, d.done); if (d.nick) S.nick = MJP.adoptNick(d.nick); saveLocal(); }
       } catch (e) {}
     }
   } catch (e) { Data.rankState = 'off'; }
@@ -233,6 +236,8 @@ function finishRound() {
   if (r.newBest) Data.best[r.lv] = { score: rec.score, correct: rec.correct, time: rec.time, at: rec.at };
   saveLocal(); pushProgress(); if (r.newBest) pushScores();
   S.view = 'result'; render(); window.scrollTo(0, 0);
+  // 役ガチャで使うメダル：1回遊ぶと3枚＋正解1問につき1枚、自己ベストで＋5枚
+  MJP.earn(3 + r.correct + (r.newBest ? 5 : 0), r.newBest ? '守備クイズ・自己ベスト' : '守備クイズ');
 }
 function toggleSel(st, q, i) {
   const h = q.board.hand;
@@ -467,7 +472,7 @@ function openNick(first) {
   $('#layer').innerHTML = `<div class="overlay"><form class="card" id="nickForm">
     <div class="eyebrow">${first ? 'はじめまして' : 'ニックネーム'}</div>
     <h2 style="font-size:19px">${first ? 'ニックネームを入れてください' : 'ニックネームを変える'}</h2>
-    <p class="small muted">ランキングに表示される名前です（12文字まで）。</p>
+    <p class="small muted">ランキングに表示される名前です（12文字まで）。麻雀あそび場の全ゲームで同じ名前を使います。</p>
     <div class="field"><label for="nickIn">ニックネーム</label><div class="box"><input id="nickIn" maxlength="12" autocomplete="nickname" value="${esc(S.nick)}" placeholder="例：ベタオリ名人"></div></div>
     <p class="small" id="nickErr" style="color:var(--ng)" hidden>ニックネームを1文字以上入れてください。</p>
     <div class="row">${first ? '' : '<button class="btn ghost" type="button" data-close="1">やめる</button>'}<button class="btn" type="submit">${first ? 'はじめる' : '保存する'}</button></div></form></div>`;
@@ -494,7 +499,7 @@ document.addEventListener('click', e => {
   if (d.act === 'prac-submit') {
     const P = S.practice, st = P.st; if (st.answered) return;
     st.kinds = st.sel.map(i => P.q.board.hand[i]); st.ok = judge(P.q, st.kinds); st.answered = true;
-    if (st.ok && !S.done[LESSONS[S.lesson].id]) { S.done[LESSONS[S.lesson].id] = true; saveLocal(); pushProgress(); }
+    if (st.ok && !S.done[LESSONS[S.lesson].id]) { S.done[LESSONS[S.lesson].id] = true; saveLocal(); pushProgress(); MJP.earn(5, "守備レッスン"); }
     const y = window.scrollY; render(); window.scrollTo(0, y);
     const fb = document.getElementById('fb'); if (fb) fb.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
@@ -513,8 +518,15 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'nickForm') {
     const v = $('#nickIn').value.trim().slice(0, 12);
     if (!v) { $('#nickErr').hidden = false; return; }
-    S.nick = v; saveLocal(); closeLayer(); pushScores(); pushProgress(); render();
+    MJP.setNick(v); S.nick = MJP.nick(); saveLocal(); closeLayer(); pushScores(); pushProgress(); render();
   }
+});
+// 別のゲームやクラウドで共通のニックネームが変わったら、この画面にも反映してランキングの名前も直す
+MJP.onChange(() => {
+  if (MJP.nick() === S.nick) return;
+  S.nick = MJP.nick(); saveLocal(); pushScores(); pushProgress();
+  const f = document.getElementById("nickForm"); if (f && !$("#nickIn").value.trim()) closeLayer();
+  softRender();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('nickForm')) closeLayer(); });
 $('#openGuide').addEventListener('click', openGuide);

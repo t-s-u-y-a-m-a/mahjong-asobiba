@@ -821,6 +821,126 @@ table.t th{font-size:12px;color:var(--muted)}
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
+<script data-mj="profile">
+/* mahjong-kit profile.js — 麻雀あそび場の共通プロフィール `MJP`
+ * ・ニックネームを全ゲームで1つにする（最初の1回だけ聞く。どこで変えても全ゲームに反映）
+ * ・メダル：各ゲームで遊ぶとたまり、役ガチャで使う
+ * 保存：localStorage 'mj-profile-v1'（同じページの全ゲームで共有）＋ クラウド data/users/{uid}/profile
+ * メダルは「もらった合計 earned」と「使った合計 spent」を別々に持つ。どちらも増えるだけなので、
+ * 端末とクラウドの値は大きいほうを取るだけで安全にまとまる。残り = earned - spent。
+ */
+(function (root) {
+  'use strict';
+  var KEY = 'mj-profile-v1', NICK_MAX = 12, START_BONUS = 30;
+  var listeners = [], cloud = { db: null, uid: null, queue: Promise.resolve(), last: '' };
+
+  function int(v) { v = Math.floor(Number(v) || 0); return v > 0 ? v : 0; }
+  function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, NICK_MAX); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function norm(o) {
+    o = o && typeof o === 'object' ? o : {};
+    return {
+      nick: clean(o.nick), nickAt: Number(o.nickAt) || 0,
+      earned: int(o.earned), spent: int(o.spent),
+      log: Array.isArray(o.log) ? o.log.filter(function (x) { return x && x.at; }).slice(-30) : [],
+      daily: String(o.daily || ''), started: !!o.started
+    };
+  }
+  function readLocal() { try { return norm(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return norm(null); } }
+  var P = readLocal();
+  if (!P.started) { P.started = true; P.earned += START_BONUS; P.log.push({ at: Date.now(), n: START_BONUS, why: 'はじめてボーナス' }); writeLocal(); }
+
+  function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+  function changed() { writeLocal(); listeners.forEach(function (f) { try { f(api); } catch (e) {} }); pushCloud(); }
+
+  // 他のタブで変わったら取り込む
+  try { root.addEventListener('storage', function (e) { if (e.key === KEY) { P = readLocal(); listeners.forEach(function (f) { try { f(api); } catch (er) {} }); } }); } catch (e) {}
+
+  function merge(r) {
+    r = norm(r);
+    var before = JSON.stringify(P);
+    if (r.nick && (!P.nick || r.nickAt > P.nickAt)) { P.nick = r.nick; P.nickAt = r.nickAt; }
+    P.earned = Math.max(P.earned, r.earned); P.spent = Math.max(P.spent, r.spent);
+    if (r.daily > P.daily) P.daily = r.daily;
+    var seen = {}; P.log = P.log.concat(r.log).filter(function (x) { var k = x.at + ':' + x.n; if (seen[k]) return false; seen[k] = 1; return true; })
+      .sort(function (a, b) { return a.at - b.at; }).slice(-30);
+    return JSON.stringify(P) !== before;
+  }
+  function pushCloud() {
+    if (!cloud.db || !cloud.uid) return;
+    cloud.queue = cloud.queue.then(function () {
+      var body = JSON.stringify(P);
+      if (body === cloud.last) return;
+      return cloud.db.doc('data/users/' + cloud.uid + '/profile').set(JSON.parse(body)).then(function () { cloud.last = body; });
+    }).catch(function () {});
+  }
+
+  // ---- メダル獲得の表示（どのゲームでも同じ見た目） ----
+  var cssDone = false;
+  function css() {
+    if (cssDone || !root.document) return; cssDone = true;
+    var s = document.createElement('style');
+    s.textContent = '.mjp-pop{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;' +
+      'display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:#1B2B24;color:#fff;' +
+      'font:800 14px/1.2 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);' +
+      'transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}' +
+      '.mjp-pop.on{transform:translate(-50%,0)}.mjp-pop small{font-weight:700;opacity:.75;font-size:12px}' +
+      '.mjp-coin{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;' +
+      'background:radial-gradient(circle at 35% 30%,#FFE9A0,#E3B341 55%,#B8860B);color:#6B4A00;font-size:13px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}' +
+      '.mjp-coin.sm{width:18px;height:18px;font-size:10px;vertical-align:-3px}';
+    document.head.appendChild(s);
+  }
+  function pop(n, why) {
+    if (!root.document || !document.body) return;
+    css();
+    var el = document.createElement('div'); el.className = 'mjp-pop'; el.setAttribute('role', 'status');
+    var c = document.createElement('span'); c.className = 'mjp-coin'; c.textContent = 'M';
+    var t = document.createElement('span'); t.textContent = '+' + n + ' メダル ';
+    var sm = document.createElement('small'); sm.textContent = why || ''; t.appendChild(sm);
+    el.appendChild(c); el.appendChild(t); document.body.appendChild(el);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    setTimeout(function () { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 400); }, 2600);
+  }
+
+  var api = {
+    NICK_MAX: NICK_MAX,
+    nick: function () { return P.nick; },
+    /** ニックネームを決める・変える（空なら false） */
+    setNick: function (v) { v = clean(v); if (!v) return false; if (v !== P.nick) { P.nick = v; P.nickAt = Date.now(); changed(); } return true; },
+    /** 共通のニックネームがまだ無いときだけ、ゲームに残っていた名前を引き継ぐ */
+    adoptNick: function (v) { v = clean(v); if (!P.nick && v) { P.nick = v; P.nickAt = 1; changed(); } return P.nick; },
+    medals: function () { return Math.max(0, P.earned - P.spent); },
+    earned: function () { return P.earned; },
+    log: function () { return P.log.slice(); },
+    /** メダルをもらう。n は整数。表示も出す（quiet で出さない） */
+    earn: function (n, why, quiet) {
+      n = int(n); if (!n) return 0;
+      P.earned += n; P.log.push({ at: Date.now(), n: n, why: String(why || '').slice(0, 24) }); P.log = P.log.slice(-30);
+      changed(); if (!quiet) pop(n, why); return n;
+    },
+    /** メダルを使う。足りなければ false */
+    spend: function (n) { n = int(n); if (api.medals() < n) return false; P.spent += n; changed(); return true; },
+    /** 今日の1回（無料ガチャなど）がまだ使えるか */
+    dailyReady: function () { return P.daily !== today(); },
+    useDaily: function () { if (!api.dailyReady()) return false; P.daily = today(); changed(); return true; },
+    onChange: function (f) { listeners.push(f); },
+    /** ゲームの initCloud で db と uid が取れたら呼ぶ。クラウドの値とまとめる */
+    attachCloud: function (db, uid) {
+      if (!db || !uid || cloud.uid === uid) return Promise.resolve();
+      cloud.db = db; cloud.uid = uid;
+      return db.doc('data/users/' + uid + '/profile').get().then(function (snap) {
+        var d = snap.exists ? snap.data() : null;
+        if (d) cloud.last = JSON.stringify(norm(d));
+        if (d && merge(d)) { writeLocal(); listeners.forEach(function (f) { try { f(api); } catch (e) {} }); }
+        pushCloud();
+      }).catch(function () {});
+    },
+    coinHTML: function (sm) { css(); return '<span class="mjp-coin' + (sm ? ' sm' : '') + '" aria-hidden="true">M</span>'; }
+  };
+  root.MJP = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>
 // ===================== 牌の基本 =====================
 // 牌の属性・名前・ドラは mahjong-kit の MJ を使う（numOf は字牌で 0 になるが、この画面では字牌に使っていない）
@@ -1235,6 +1355,8 @@ function blankState(){ return {nick:'', lessons:{}, best:{mentsu:0,tenpai:0,dora
 let S = blankState();
 try { const raw=localStorage.getItem(LS_KEY); if(raw) S=Object.assign(blankState(), JSON.parse(raw)); } catch(e){}
 S.best = Object.assign({mentsu:0,tenpai:0,dora:0}, S.best||{});
+// ニックネームは全ゲーム共通（mahjong-kit profile.js の MJP）。以前この画面で決めた名前は、共通の名前が無いときだけ引き継ぐ
+S.nick = MJP.adoptNick(S.nick);
 const cloud = {db:null, user:null, uid:null, status:'connecting', board:[], boardLoaded:false, boardErr:false};
 let saveTimer=null, writing=Promise.resolve(), lastPrivate='', lastBoard='';
 function doneCount(){ return LESSONS.filter(l=>S.lessons[l.id]==='done').length; }
@@ -1248,7 +1370,7 @@ function pushCloud(){
     const priv = JSON.stringify(S);
     try { if (priv!==lastPrivate){ await cloud.db.doc(`data/users/${cloud.uid}/state`).set(JSON.parse(priv)); lastPrivate=priv; } } catch(e){}
     if (!S.nick) return;
-    const pub = {nick:S.nick.slice(0,16), done:doneCount(), total:LESSONS.length, best:{...S.best}, completedAt:S.completedAt||null};
+    const pub = {nick:S.nick.slice(0,12), done:doneCount(), total:LESSONS.length, best:{...S.best}, completedAt:S.completedAt||null};
     const pubS = JSON.stringify(pub);
     try { if (pubS!==lastBoard){ await cloud.db.doc(`board/${cloud.uid}`).set({...pub, updatedAt:new Date().toISOString()}); lastBoard=pubS; } } catch(e){}
   });
@@ -1258,7 +1380,7 @@ function mergeState(remote){
   const rank={learning:1,done:2};
   for (const [k,v] of Object.entries(remote.lessons||{})) if ((rank[v]||0) > (rank[S.lessons[k]]||0)) S.lessons[k]=v;
   for (const k of ['mentsu','tenpai','dora']) S.best[k]=Math.max(S.best[k]||0, +(remote.best?.[k])||0);
-  if (!S.nick && remote.nick) S.nick=String(remote.nick).slice(0,16);
+  if (remote.nick) S.nick = MJP.adoptNick(remote.nick);
   if (!S.completedAt && remote.completedAt) S.completedAt=remote.completedAt;
 }
 async function initCloud(){
@@ -1269,6 +1391,7 @@ async function initCloud(){
     cloud.db=db; cloud.user=user;
     cloud.uid = user ? await user.id() : null;
     if (!db){ cloud.status='local'; render(); return; }
+    if (cloud.uid) MJP.attachCloud(db, cloud.uid);
     if (cloud.uid){
       try { const snap=await db.doc(`data/users/${cloud.uid}/state`).get(); if (snap.exists){ mergeState(snap.data()); lastPrivate=JSON.stringify(snap.data()); } } catch(e){}
       try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){}
@@ -1397,7 +1520,7 @@ function vLesson(){
   const nq=app.querySelector('[data-nextq]'); if(nq) nq.onclick=()=>{
     if (view.qi+1<L.quiz.length){ view.qi++; }
     else { view.phase='result';
-      if (view.answers.every((a,i)=>a===L.quiz[i].a)){ S.lessons[L.id]='done'; if(doneCount()===LESSONS.length && !S.completedAt) S.completedAt=new Date().toISOString(); persist(); }
+      if (view.answers.every((a,i)=>a===L.quiz[i].a)){ if (S.lessons[L.id]!=='done') MJP.earn(5, 'きほん教室・レッスン'); S.lessons[L.id]='done'; if(doneCount()===LESSONS.length && !S.completedAt) S.completedAt=new Date().toISOString(); persist(); }
     }
     render(); scrollQuiz(); };
   const rt=app.querySelector('[data-retry]'); if(rt) rt.onclick=()=>{ view.phase='quiz'; view.qi=0; view.answers=[]; render(); scrollQuiz(); };
@@ -1452,6 +1575,8 @@ function startPractice(k){
 function finishPractice(k, score, max, detail){
   const isBest = score > (S.best[k]||0);
   if (isBest){ S.best[k]=score; persist(); }
+  // 役ガチャで使うメダル：1回遊ぶと3枚＋出来に応じて最大8枚、ベスト更新で＋3枚
+  MJP.earn(3 + Math.round(8 * score / Math.max(1, max)) + (isBest ? 3 : 0), 'きほん教室・練習');
   app.innerHTML = `<div class="stack"><section class="card q" style="text-align:center;align-items:center">
     <div class="eyebrow">${PRACTICES.find(p=>p[0]===k)[1]}</div>
     <div class="bignum" style="color:var(--gold)">${score}<small> / ${max} 点</small></div>
@@ -1687,19 +1812,27 @@ function openNickModal(first){
   root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="sheet" id="nickForm">
     <h2 id="mt" style="font-family:var(--f-display);font-weight:400;font-size:22px">${first?'ようこそ！':'設定'}</h2>
     ${first?'<p class="small">麻雀をまったく知らなくても大丈夫。ひとつずつ、いっしょに覚えていきましょう。</p>':''}
-    <label class="small" for="nickIn" style="font-weight:800">ニックネーム（みんなの記録に表示されます）</label>
-    <input class="field" id="nickIn" maxlength="16" required placeholder="例：はじめての麻雀" autocomplete="nickname">
+    <label class="small" for="nickIn" style="font-weight:800">ニックネーム（みんなの記録に表示されます。全ゲーム共通・12文字まで）</label>
+    <input class="field" id="nickIn" maxlength="12" required placeholder="例：はじめての麻雀" autocomplete="nickname">
     <label class="switch" for="nmSw">牌の下に名前を表示する<input type="checkbox" id="nmSw" ${S.showNames?'checked':''}></label>
     <div class="row" style="justify-content:flex-end">${first?'':'<button class="btn ghost" type="button" data-close>キャンセル</button>'}<button class="btn" type="submit">${first?'はじめる':'保存'}</button></div>
   </form></div>`;
   const inp=document.getElementById('nickIn'); inp.value=S.nick||''; setTimeout(()=>inp.focus(),50);
   document.getElementById('nickForm').onsubmit=e=>{
-    e.preventDefault(); const n=inp.value.trim().slice(0,16); if(!n) return;
-    S.nick=n; S.showNames=document.getElementById('nmSw').checked; persist(); root.innerHTML=''; render(); if(!first) toast('保存しました');
+    e.preventDefault(); const n=inp.value.trim().slice(0,12); if(!n) return;
+    MJP.setNick(n); S.nick=MJP.nick(); S.showNames=document.getElementById('nmSw').checked; persist(); root.innerHTML=''; render(); if(!first) toast('保存しました');
   };
   const c=root.querySelector('[data-close]'); if(c) c.onclick=()=>root.innerHTML='';
 }
 document.getElementById('btnSettings').onclick=()=>openNickModal(false);
+// 別のゲームやクラウドで共通のニックネームが変わったら、この画面にも反映する
+MJP.onChange(()=>{
+  if (MJP.nick()===S.nick) return;
+  S.nick=MJP.nick(); persist();
+  document.getElementById('nickTop').textContent = S.nick ? `${S.nick} さん` : '';
+  const root=document.getElementById('modalRoot'), inp=document.getElementById('nickIn');
+  if (inp && !inp.value.trim() && !root.querySelector('[data-close]')) root.innerHTML='';
+});
 
 render();
 initCloud();
