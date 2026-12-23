@@ -975,7 +975,7 @@ table.t th{font-size:12px;color:var(--muted)}
     // 形と待ち
     '面子': 'メンツ', '順子': 'シュンツ', '刻子': 'コーツ', '槓子': 'カンツ', '対子': 'トイツ', '搭子': 'ターツ', '雀頭': 'じゃんとう',
     '暗刻': 'アンコウ', '明刻': 'ミンコウ', '暗槓': 'アンカン', '明槓': 'ミンカン', '加槓': 'カカン', '大明槓': 'ダイミンカン', '副露': 'フーロ',
-    '両面': 'リャンメン', '嵌張': 'カンチャン', '辺張': 'ペンチャン', '単騎': 'たんき', '双碰': 'シャンポン', '聴牌': 'テンパイ', '一向聴': 'イーシャンテン', '向聴': 'シャンテン',
+    '両面': 'リャンメン', '嵌張': 'カンチャン', '辺張': 'ペンチャン', '単騎': 'たんき', '双碰': 'シャンポン', '聴牌': 'テンパイ', '一向聴': 'イーシャンテン', '二向聴': 'リャンシャンテン', '三向聴': 'サンシャンテン', '三面張': 'サンメンチャン', '向聴': 'シャンテン',
     '門前': 'メンゼン', '和了': 'あがり', '自摸': 'ツモ', '栄和': 'ロン', '放銃': 'ほうじゅう', '現物': 'げんぶつ', '壁': 'かべ',
     // 進行と点数
     '東場': 'トンば', '南場': 'ナンば', '東風戦': 'トンぷうせん', '半荘戦': 'ハンチャンせん', '半荘': 'ハンチャン', '連荘': 'レンチャン', '流局': 'りゅうきょく',
@@ -1295,9 +1295,13 @@ const LESSONS = [
     <tr><td>七対子（チートイツ）</td><td>2</td><td>対子を7つ</td></tr>
     <tr><td>対々和（トイトイ）</td><td>2</td><td>刻子4つ</td></tr>
     <tr><td>混一色（ホンイツ）</td><td>3（鳴くと2）</td><td>1種類の数牌と字牌だけ</td></tr></table>
-    <p class="note">ほかの役は、レッスン14・15で学びます。「役ガチャ図鑑」で集めながら覚えることもできます。断么九を鳴いても使えるかどうかは、ルールによってちがうことがあります（使えるルールが一般的です）。</p>`},
-   {h:'役の例', body:`<p>下の手は2〜8の数牌だけでできているので、<b>断么九</b>で和了れます。</p>`,
-    fig:`${T('234m 666p 345s 678s 88m','hand')}`},
+    <p class="note">ほかの役は、レッスン15・16で学びます。「役ガチャ図鑑」で集めながら覚えることもできます。断么九を鳴いても使えるかどうかは、ルールによってちがうことがあります（使えるルールが一般的です）。</p>`},
+   {h:'役牌になる風牌：場風と自風', body:`<p>東・南・西・北は、いつでも役牌になるわけではありません。役牌になるのは次の2つです。</p><ul><li><b>場風（ばかぜ）</b>：いまの場の風。東場なら東、南場なら南。4人全員の役牌です。</li><li><b>自風（じかぜ）</b>：自分の席の風。親なら東、親の右どなりなら南。自分だけの役牌です。</li></ul><p>どちらでもない風牌（<b>オタ風</b>）は、3枚そろえても役になりません。東場の親の「東」のように両方に当たるときは、合わせて2翻です。</p>`,
+    fig:`<table class="t"><tr><th>東場で、自分が南の席なら</th><th></th></tr><tr><td>東の刻子</td><td>場風なので役牌（1翻）</td></tr><tr><td>南の刻子</td><td>自風なので役牌（1翻）</td></tr><tr><td>西・北の刻子</td><td>オタ風なので役なし</td></tr></table>`},
+   {h:'平和の見分け方', body:`<p>平和は、次の<b>4つがすべて</b>そろったときの役です。</p><ol style="margin:6px 0 0;padding-left:1.3em"><li>門前である</li><li>面子が4つとも順子</li><li>雀頭が役牌（白・發・中・場風・自風）ではない</li><li>両面待ちで和了った</li></ol>`,
+    fig:`<div class="figitem"><span class="lbl tag-ok">○ 67索で5・8索待ち（両面）</span>${T('123m 567p 345s 67s 99p','hand')}</div><div class="figitem"><span class="lbl tag-ng">× 68索で7索待ち（嵌張）</span>${T('123m 567p 345s 68s 99p','hand')}</div><div class="figitem"><span class="lbl tag-ng">× 雀頭が役牌の中</span>${T('123m 567p 345s 67s 77z','hand')}</div>`},
+   {h:'役の例', body:`<p>どの役も、手牌のどこを見れば分かるかを確かめましょう。断么九は、2〜8の数牌だけでできています。</p>`,
+    fig:`<div class="figitem"><span class="lbl">断么九</span>${T('234m 666p 345s 678s 88m','hand')}</div><div class="figitem"><span class="lbl">役牌（發の刻子）</span>${T('234m 678p 789s 666z 55s','hand')}</div><div class="figitem"><span class="lbl">一盃口（234筒が2つ）</span>${T('223344p 567m 999s 11z','hand')}</div><div class="figitem"><span class="lbl">対々和（刻子が4つ。5筒と東はポン）</span>${T('222m 888s 33z 5^55p 11^1z','hand')}</div><div class="figitem"><span class="lbl">混一色（筒子と字牌だけ）</span>${T('123p 456p 333z 555z 99p','hand')}</div>`},
    {h:'ドラは役ではない', body:`<p>ドラ（あとで説明）は点数を増やしてくれますが、<b>役ではありません</b>。ドラだけでは和了れないので注意しましょう。</p>`}
   ],
   quiz:[
@@ -1337,6 +1341,7 @@ const LESSONS = [
    {h:'局と場', body:`<p>1回の和了り（または流局）までを<b>局</b>といいます。親が1周する4局を「東1局・東2局・東3局・東4局」のように数え、これを<b>東場</b>といいます。そのあと同じように<b>南場</b>があります。</p>`},
    {h:'半荘と東風戦', body:`<table class="t"><tr><th>遊び方</th><th>内容</th></tr><tr><td>半荘戦（ハンチャン）</td><td>東場＋南場（ふつう8局〜）</td></tr><tr><td>東風戦（トンプウ）</td><td>東場だけ（ふつう4局〜）</td></tr></table><p class="note">ふつうは半荘戦がよく遊ばれます。</p>`},
    {h:'親の連荘（レンチャン）', body:`<p>親が和了ったときは、<b>同じ人がもう一度親</b>をします。これを<b>連荘</b>といいます。流局したときも、親がテンパイしていれば連荘になるルールが一般的です。</p><p>子が和了ったときなどは、親が右どなり（次の席）の人に移ります。</p><p class="note">連荘の条件は、ルールによってちがうことがあります。</p>`}
+   ,{h:'ゲームの終わり方', body:`<p>半荘戦は<b>南4局</b>、東風戦は<b>東4局</b>が最後の局です。最後の局を<b>オーラス</b>といいます。オーラスが終わったときの<b>持ち点が多い順</b>に、1位から4位が決まります。</p><ul><li><b>トビ</b>：だれかの持ち点が0点より少なくなったら、そこでゲームを終わるルールがよく使われます。</li><li>1位を目指すなら、オーラスでは「あと何点必要か」を考えて手を作ります。</li></ul><p class="note">オーラスで親が連荘したときに続けるかどうかなど、細かい決まりはルールによってちがいます。始める前に確かめましょう。</p>`}
   ],
   quiz:[
    {q:'親の席は？', c:['東','南','西','北'], a:0, e:'東の席の人が親です。'},
@@ -1377,12 +1382,32 @@ const LESSONS = [
     <li>牌を強くたたきつけない。山や手牌を崩さないように気をつける</li>
     <li>ほかの人の手牌をのぞかない。自分の手牌も見せないようにする</li>
     <li>考えすぎて長く止まらないよう、テンポよく打つ</li></ul>`},
-   {h:'さあ、練習しよう', body:`<p>ここまでで、遊び方の基本はばっちりです。「練習」タブで、面子づくり・テンパイ判定・ドラ当てに挑戦してみましょう。</p><p>次のレッスンからは、もっと多くの役と点数計算を学びます。守り方（安全な牌の見つけ方）は、「麻雀守備クイズ」の中のレッスンで学べます。</p>`}
+   {h:'さあ、練習しよう', body:`<p>ここまでで、遊び方の基本はばっちりです。「練習」タブで、面子づくりやテンパイ判定に挑戦してみましょう。</p><p>次のレッスンでは「何を切るか」の考え方を、そのあとは役と点数計算を学びます。守り方（安全な牌の見つけ方）は、「麻雀守備クイズ」の中のレッスンで学べます。</p>`}
   ],
   quiz:[
    {q:'右どなりの人のことを何という？', c:['上家（カミチャ）','対面（トイメン）','下家（シモチャ）'], a:2, e:'右どなりは下家、左どなりは上家、向かいは対面です。'},
    {q:'ほかの人の捨て牌で和了ることを何という？', c:['ツモ','ロン','ポン'], a:1, e:'ほかの人の捨て牌で和了るのはロンです。'},
    {q:'捨て牌のマナーとして正しいのは？', c:['好きな場所にばらばらに置く','6枚ずつきれいに並べる','手牌の上に重ねる'], a:1, e:'捨て牌は自分の前に6枚ずつ並べると、みんなが見やすくなります。'}
+  ]}
+,
+{ id:'l19', title:'何を切る？', sub:'テンパイに近づける打ち方',
+  sections:[
+   {h:'あと何枚でテンパイ？', body:`<p>手を進めるときは、「あと何枚入れかえたらテンパイになるか」を考えます。あと1枚でテンパイになる状態を<b>一向聴（イーシャンテン）</b>、あと2枚なら<b>二向聴（リャンシャンテン）</b>といいます。</p><p>この数を減らしていくのが、手作りの基本です。</p>`},
+   {h:'牌のつながりを見る', body:`<p>手牌を、次の4つに分けて見てみましょう。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">面子（完成）</span>${T('345p')}</div><div class="figitem"><span class="lbl">あと1枚で順子</span>${T('67m')}</div><div class="figitem"><span class="lbl">対子</span>${T('11p')}</div><div class="figitem"><span class="lbl">ひとりぼっち</span>${T('4z')}</div></div><div class="cap">「あと1枚で面子」の2枚組をターツといいます。</div>`},
+   {h:'切る順番の目安', body:`<p>つながりのない牌から切ります。</p><ol style="margin:6px 0 0;padding-left:1.3em"><li><b>1枚だけの字牌</b>（役牌にならないオタ風から）</li><li><b>1枚だけの1・9</b></li><li><b>1枚だけの2・8</b></li><li>あまった<b>嵌張・辺張</b>の形</li></ol><p>3〜7の牌は、両どなりとつながりやすいので残します。両面の形も、2種類の牌を待てるので大事にします。</p>`},
+   {h:'組は5つあればよい', body:`<p>和了りの形は、面子4つと雀頭1つの<b>5組</b>です。組の候補が6つあるときは、いちばん弱い組を外します。</p>`,
+    fig:`${T('234m 67m 345p 11p 78s 13s','hand')}<div class="cap">組が6つあります。67萬と78索は両面、13索は嵌張なので、13索を外します。</div>`},
+   {h:'例題', body:`<p>下の14枚から、何を切りますか？</p><ul><li>面子：234萬・345筒</li><li>両面：67萬（5・8萬待ち）、78索（6・9索待ち）</li><li>雀頭：11筒</li><li>ひとりぼっち：1索・北</li></ul><p>1索か北を切れば一向聴です。5萬・8萬・6索・9索のどれかが来ればテンパイになります。まよったら、オタ風の<b>北</b>から切りましょう。</p>`,
+    fig:`${T('234m 67m 345p 11p 78s 1s 4z','hand')}`},
+   {h:'だれかがリーチしたら', body:`<p>リーチした人にロンされると、点数を払うことになります。自分の手がまだテンパイから遠いときは、和了りをあきらめて<b>安全な牌</b>を切るのも大切な作戦です。これを<b>オリ</b>といいます。</p><p>いちばん安全なのは、リーチした人がすでに捨てている牌（<b>現物</b>）です。フリテンのルールがあるので、その人にはロンされません。</p><p class="note">安全な牌の見つけ方は、「麻雀守備クイズ」の中のレッスンでくわしく学べます。</p>`}
+  ],
+  quiz:[
+   {q:'まず切る牌はどれ？', tiles:'345m 67p 55s 4z', c:['7筒','5索','北'], ct:['7p','5s','4z'], a:2, e:'北はほかの牌とつながっていない、1枚だけの字牌です。'},
+   {q:'一向聴とは、どんな状態？', c:['あと1枚でテンパイ','あと1枚で和了り','もう和了れる'], a:0, e:'あと1枚でテンパイになるのが一向聴です。あと1枚で和了れるのはテンパイです。'},
+   {q:'残したほうがよい形は？', c:['67萬','13萬','89萬'], ct:['67m','13m','89m'], a:0, e:'67萬は両面で、5萬と8萬の2種類を待てます。13萬と89萬は1種類だけです。'},
+   {q:'リーチした人にロンされない牌は？', c:['その人がすでに捨てた牌','ドラ','まだ1枚も見えていない牌'], a:0, e:'すでに捨てた牌（現物）は、フリテンになるのでロンされません。'},
+   {q:'1枚だけの牌のうち、残しておくとつながりやすいのは？', c:['1萬','5萬','西'], ct:['1m','5m','3z'], a:1, e:'5萬は3・4・6・7萬とつながります。1萬は2・3萬だけ、字牌は同じ牌としか組になりません。'}
   ]}
 ,
 { id:'l14', title:'役を増やそう', sub:'三色・一通・チャンタなど',
@@ -1489,6 +1514,65 @@ const LESSONS = [
   ]}
 ];
 
+
+// ミニクイズの追加問題。各レッスンの quiz と合わせた中から、毎回3問を選んで出す
+const QUIZ_N = 3;
+const MORE_QUIZ = {
+ l1:[{q:'最初に「親」になるのは、どの席の人？', c:['東','南','西','北'], a:0, e:'東の席の人が親、ほかの3人が子です。'},
+  {q:'子が最初に配られる牌は何枚？', c:['12枚','13枚','14枚'], a:1, e:'子は13枚です。親は14枚から始めます。'}],
+ l2:[{q:'字牌はどれ？', c:['5筒','白','9萬'], ct:['5p','5z','9m'], a:1, e:'白は三元牌で、数字のない字牌です。'},
+  {q:'么九牌に入らないのは？', c:['1索','9筒','5萬','東'], ct:['1s','9p','5m','1z'], a:2, e:'么九牌は1・9の数牌と字牌です。5萬は中張牌です。'},
+  {q:'この牌は何？', tiles:'1s', c:['1筒','1索','白'], a:1, e:'鳥の絵の牌は1索です。'}],
+ l3:[{q:'字牌だけで作れる面子は？', c:['順子','刻子'], a:1, e:'字牌には数字がないので、順子は作れません。同じ牌3枚の刻子なら作れます。'},
+  {q:'順子にならないのは？', c:['123筒','567索','3萬4筒5索'], ct:['123p','567s','3m4p5s'], a:2, e:'順子は、同じ種類の数牌でなければいけません。'}],
+ l4:[{q:'この手は何の形？', tiles:'22m 44m 77p 99p 11s 55s 66z', c:['4面子1雀頭','七対子','国士無双'], a:1, e:'2枚ずつの組が7つなので、七対子です。'},
+  {q:'この手は和了りの形？', tiles:'234m 555p 678s 123s 99m', c:['和了りの形','まだ和了りではない'], a:0, e:'234萬・555筒・678索・123索の4面子と、99萬の雀頭で和了りの形です。'}],
+ l5:[{q:'この形は何待ち？', tiles:'12p', c:['両面','嵌張','辺張'], a:2, e:'12の形は3だけを待つ辺張（ペンチャン）です。'},
+  {q:'あと1枚で和了れる状態を何という？', c:['ノーテン','テンパイ','フリテン'], a:1, e:'テンパイです。そうでない状態はノーテンといいます。'},
+  {q:'待ちがいちばん多いのは？', c:['45萬','46萬','89萬'], ct:['45m','46m','89m'], a:0, e:'45萬は両面で、3萬と6萬の2種類を待てます。'}],
+ l6:[{q:'ポンで作る面子は？', c:['順子','刻子','雀頭'], a:1, e:'同じ牌を3枚そろえるので、刻子です。'},
+  {q:'自分で同じ牌を4枚そろえてするカンは？', c:['明槓','暗槓','加槓'], a:1, e:'自分だけで4枚そろえるのが暗槓です。門前のままでいられます。'}],
+ l7:[{q:'リーチは何翻の役？', c:['1翻','2翻','3翻'], a:0, e:'リーチは1翻です。一発や裏ドラが付くと、さらに増えます。'},
+  {q:'リーチを宣言した牌の置き方は？', c:['伏せて置く','横向きに置く','立てて置く'], a:1, e:'どの牌でリーチしたか分かるように、横向きに置きます。'}],
+ l8:[{q:'東場で、自分は西の席。役牌になる風牌は？', c:['東と西','西だけ','東西南北すべて'], a:0, e:'場風の東と、自風の西です。南と北はオタ風なので役になりません。'},
+  {q:'平和にならないのは？', c:['雀頭が中の手','雀頭が9筒の手'], a:0, e:'雀頭が役牌だと平和になりません。中は役牌です。'},
+  {q:'この手で付く役は？', tiles:'222m 888s 33z 5^55p 11^1z', c:['対々和','平和','断么九'], a:0, e:'刻子が4つなので対々和です。鳴かずに4つともそろえると、四暗刻という役満になります。'},
+  {q:'鳴いても使える役は？', c:['平和','一盃口','役牌'], a:2, e:'役牌は鳴いても1翻です。平和と一盃口は門前でないと付きません。'}],
+ l9:[{q:'5筒・8筒待ちで、自分は5筒を捨てている。8筒をツモったら？', c:['和了れる','和了れない'], a:0, e:'フリテンでも、自分でツモれば和了れます。'},
+  {q:'リーチする前に和了り牌を見のがした。ロンできるようになるのは？', c:['次に自分がツモったあと','次の局から'], a:0, e:'リーチ前の見のがしは、次に自分がツモるまでのあいだだけフリテンです。'}],
+ l10:[{q:'表示牌が北のとき、ドラは？', tiles:'4z', c:['東','西','白'], ct:['1z','3z','5z'], a:0, e:'風牌は 東→南→西→北→東 の順なので、北の次は東です。'},
+  {q:'ドラを2枚持って和了ると、何翻増える？', c:['1翻','2翻','4翻'], a:1, e:'1枚につき1翻なので、2枚で2翻です。'},
+  {q:'裏ドラを見られるのは？', c:['リーチして和了った人','ドラを持っている人','親だけ'], a:0, e:'リーチして和了った人だけが、裏ドラを見られます。'}],
+ l11:[{q:'最後の局のことを何という？', c:['オーラス','トビ','連荘'], a:0, e:'半荘戦なら南4局、東風戦なら東4局がオーラスです。'},
+  {q:'東4局のあとに半荘戦で始まるのは？', c:['西1局','南1局','東5局'], a:1, e:'東場が終わると南場に入り、南1局が始まります。'}],
+ l12:[{q:'流局で4人ともテンパイだったら？', c:['やりとりなし','全員が1000点払う','親が3000点もらう'], a:0, e:'4人ともテンパイ、または4人ともノーテンのときは、やりとりがありません。'},
+  {q:'流局になるのはどんなとき？', c:['だれも和了らずに山の牌がなくなったとき','だれかがリーチしたとき'], a:0, e:'王牌の14枚を残して、山の牌がなくなると流局です。'}],
+ l13:[{q:'自分の捨て牌でロンされることを何という？', c:['放銃','連荘','配牌'], a:0, e:'放銃（ほうじゅう）、または振り込みといいます。'},
+  {q:'左どなりの人のことを何という？', c:['上家','対面','下家'], a:0, e:'左どなりは上家（カミチャ）です。'}],
+ l14:[{q:'この形で付く役は？', tiles:'123s 456s 789s', c:['三色同順','一気通貫','二盃口'], a:1, e:'同じ種類で 123・456・789 がそろっているので、一気通貫です。'},
+  {q:'鳴くと付かなくなる役は？', c:['対々和','二盃口','三暗刻'], a:1, e:'二盃口は門前だけの役です。'},
+  {q:'数牌1種類と字牌で作る役は？', c:['清一色','混一色'], a:1, e:'字牌が混ざるのが混一色（3翻）、混ざらないのが清一色（6翻）です。'}],
+ l15:[{q:'山の最後の1枚でツモ和了りする役は？', c:['海底摸月','嶺上開花','槍槓'], a:0, e:'海底摸月（ハイテイ）です。最後の捨て牌でロンすると河底撈魚になります。'},
+  {q:'暗刻を4つそろえる役満は？', c:['四暗刻','四槓子','大四喜'], a:0, e:'鳴かずに自分でそろえた刻子が4つで、四暗刻です。'}],
+ l16:[{q:'子が満貫をロンで和了ると？', c:['8000点','12000点','16000点'], a:0, e:'子の満貫は8000点、親なら12000点です。'},
+  {q:'ロンのとき、点数を払うのは？', c:['牌を捨てた人だけ','ほかの3人全員'], a:0, e:'ロンは牌を捨てた人が1人で払います。3人で払うのはツモのときです。'},
+  {q:'子の「1000-2000」のツモ。親が払うのは？', c:['1000点','2000点','3000点'], a:1, e:'子が1000点ずつ、親が2000点を払います。'}],
+ l17:[{q:'七対子は何符？', c:['20符','25符','30符'], a:1, e:'七対子はいつも25符で、切り上げません。'},
+  {q:'順子は何符？', c:['0符','2符','4符'], a:0, e:'順子に符は付きません。刻子と槓子だけ数えます。'},
+  {q:'2符が付く雀頭は？', c:['5筒','中','9索'], ct:['55p','77z','99s'], a:1, e:'白・發・中と、場風・自風の雀頭に2符が付きます。'}],
+ l18:[{q:'子が40符2翻でロン。点数は？', c:['2000点','2600点','3900点'], a:1, e:'早見表の「子・40符」の2翻は2600点です。'},
+  {q:'リーチ・清一色で合わせて7翻。次にすることは？', c:['跳満の点数を出す','符を数える'], a:0, e:'5翻以上なら符は数えません。7翻は跳満です。'}]
+};
+// prev：前回の出題。間違えた問題は必ずもう一度、残りはまだ出ていない問題を優先する
+function pickQuiz(L, prev, answers){
+  const pool = L.quiz.concat(MORE_QUIZ[L.id]||[]); let qs;
+  if (!prev) qs = shuffle(pool);
+  else {
+    const old = prev.map(x=>x.q), wrong = old.filter((q,i)=>answers[i]!==q.a);
+    qs = [...wrong, ...shuffle(pool.filter(q=>!old.includes(q))), ...shuffle(old.filter(q=>!wrong.includes(q)))];
+  }
+  return shuffle(qs.slice(0,QUIZ_N)).map(q=>({q, ord:shuffle(q.c.map((_,i)=>i))}));
+}
 const GLOSSARY = [
  ['和了','あがり','決まった形と役をそろえて、その局を勝ちで終えること。'],
  ['赤ドラ','あかどら','赤い5の牌。ドラとして数えるルールがある。'],
@@ -1499,6 +1583,9 @@ const GLOSSARY = [
  ['一発','いっぱつ','リーチ後、1巡以内に和了ると付く役。'],
  ['裏ドラ','うらどら','リーチで和了った人だけが見られる、表示牌の下のドラ。'],
  ['オーラス','おーらす','最後の局のこと。'],
+ ['オール','おーる','親のツモで、子3人が同じ点数を払うこと。'],
+ ['オタ風','おたかぜ','場風でも自風でもない風牌。刻子にしても役にならない。'],
+ ['オリ','おり','和了りをあきらめて、安全な牌を切ること。'],
  ['親','おや','東の席の人。和了ると子の1.5倍の点数になる。'],
  ['加槓','かかん','ポンした刻子に4枚目を加えてするカン。'],
  ['風牌','かぜはい','東・南・西・北の4種類の字牌。'],
@@ -1537,6 +1624,8 @@ const GLOSSARY = [
  ['点棒','てんぼう','点数のやりとりに使う棒。'],
  ['テンパイ','てんぱい','あと1枚で和了れる状態（聴牌）。'],
  ['手牌','てはい','自分の手もとにある牌。'],
+ ['ターツ','たーつ','あと1枚で面子になる2枚組。'],
+ ['トビ','とび','持ち点が0点より少なくなること。そこで終わるルールが多い。'],
  ['対面','といめん','向かいの席の人。'],
  ['東場','とんば','東1局〜東4局のまとまり。'],
  ['東風戦','とんぷうせん','東場だけで終わる遊び方。'],
@@ -1554,7 +1643,7 @@ const GLOSSARY = [
  ['辺張','ぺんちゃん','12や89のように、はしの1種類を待つ形。'],
  ['放銃','ほうじゅう','自分の捨て牌でロンされること。振り込み。'],
  ['河','ほー','捨て牌を並べる場所。'],
- ['本場','ほんば','連荘や流局の回数。積み棒ともいう。'],
+ ['本場','ほんば','連荘や流局で増える数。1本場につき300点が足される。'],
  ['ポン','ぽん','同じ牌2枚を持っているとき、捨て牌をもらって刻子を作ること。'],
  ['待ち','まち','テンパイのとき、和了りになる牌。'],
  ['満貫','まんがん','5翻などで決まる、点数のひとつの区切り（子8000点）。'],
@@ -1578,10 +1667,12 @@ const GLOSSARY = [
 
 // ===================== 状態と保存 =====================
 const LS_KEY='mj-kihon-v1';
-function blankState(){ return {nick:'', lessons:{}, best:{mentsu:0,tenpai:0,dora:0}, showNames:true, completedAt:null}; }
+const PKEYS=['mentsu','tenpai','dora','nani','agari','fu']; // 練習の種類（PRACTICES と同じ）
+const blankBest=()=>Object.fromEntries(PKEYS.map(k=>[k,0]));
+function blankState(){ return {nick:'', lessons:{}, best:blankBest(), showNames:true, completedAt:null}; }
 let S = blankState();
 try { const raw=localStorage.getItem(LS_KEY); if(raw) S=Object.assign(blankState(), JSON.parse(raw)); } catch(e){}
-S.best = Object.assign({mentsu:0,tenpai:0,dora:0}, S.best||{});
+S.best = Object.assign(blankBest(), S.best||{});
 // ニックネームは全ゲーム共通（mahjong-kit profile.js の MJP）。以前この画面で決めた名前は、共通の名前が無いときだけ引き継ぐ
 S.nick = MJP.adoptNick(S.nick);
 const cloud = {db:null, user:null, uid:null, status:'connecting', board:[], boardLoaded:false, boardErr:false};
@@ -1606,7 +1697,7 @@ function mergeState(remote){
   if (!remote) return;
   const rank={learning:1,done:2};
   for (const [k,v] of Object.entries(remote.lessons||{})) if ((rank[v]||0) > (rank[S.lessons[k]]||0)) S.lessons[k]=v;
-  for (const k of ['mentsu','tenpai','dora']) S.best[k]=Math.max(S.best[k]||0, +(remote.best?.[k])||0);
+  for (const k of PKEYS) S.best[k]=Math.max(S.best[k]||0, +(remote.best?.[k])||0);
   if (remote.nick) S.nick = MJP.adoptNick(remote.nick);
   if (!S.completedAt && remote.completedAt) S.completedAt=remote.completedAt;
 }
@@ -1648,7 +1739,7 @@ const NAV=[
  ['glossary','用語集','<path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'],
  ['board','みんな','<circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14.5 15.2c2.6-.5 5 .8 5.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>']
 ];
-const NAV_OF = {home:'home',lesson:'home',cert:'home',practice:'practice',mentsu:'practice',tenpai:'practice',dora:'practice',glossary:'glossary',board:'board'};
+const NAV_OF = {home:'home',lesson:'home',cert:'home',practice:'practice',mentsu:'practice',tenpai:'practice',dora:'practice',nani:'practice',agari:'practice',fu:'practice',glossary:'glossary',board:'board'};
 function renderNav(){
   document.getElementById('nav').innerHTML = NAV.map(([k,l,ic])=>`<button type="button" data-nav="${k}" ${NAV_OF[view.name]===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
 }
@@ -1660,7 +1751,7 @@ function render(){
   document.body.classList.toggle('hidenames', !S.showNames);
   document.getElementById('nickTop').textContent = S.nick ? `${S.nick} さん` : '';
   renderNav();
-  const f = {home:vHome, lesson:vLesson, cert:vCert, practice:vPractice, mentsu:vMentsu, tenpai:vTenpai, dora:vDora, glossary:vGlossary, board:vBoard}[view.name];
+  const f = {home:vHome, lesson:vLesson, cert:vCert, practice:vPractice, mentsu:vMentsu, tenpai:vTenpai, dora:vDora, nani:vNani, agari:vAgari, fu:vFuPrac, glossary:vGlossary, board:vBoard}[view.name];
   f();
   if (!S.nick) openNickModal(true);
 }
@@ -1708,26 +1799,26 @@ function vLesson(){
   const st=S.lessons[L.id];
   let quizHTML='';
   if (view.phase==='read'){
-    quizHTML = `<button class="btn block" type="button" data-startq>確認ミニクイズへ（${L.quiz.length}問）</button>`;
+    quizHTML = `<button class="btn block" type="button" data-startq>確認ミニクイズへ（${QUIZ_N}問）</button>`;
   } else if (view.phase==='quiz'){
-    const q=L.quiz[view.qi]; const ans=view.answers[view.qi];
+    const {q,ord}=view.qs[view.qi]; const ans=view.answers[view.qi];
     quizHTML = `<section class="card q" id="quiz">
-      <div class="qhead"><span>確認ミニクイズ</span><span>${view.qi+1} / ${L.quiz.length}</span></div>
+      <div class="qhead"><span>確認ミニクイズ</span><span>${view.qi+1} / ${view.qs.length}</span></div>
       <div class="qtext">${q.q}</div>
       ${q.tiles?`<div>${T(q.tiles, q.tiles.replace(/ /g,'').length>9?'hand':'lg')}</div>`:''}
-      <div class="choices">${q.c.map((c,i)=>{
+      <div class="choices">${ord.map(i=>{
         let cls=''; if(ans!==undefined){ if(i===q.a) cls='ok'; else if(i===ans) cls='ng'; }
         return `<button type="button" class="choice ${cls}" data-ans="${i}" ${ans!==undefined?'disabled':''}>${choiceInner(q,i)}</button>`;}).join('')}</div>
       ${ans!==undefined?`<div class="feedback ${ans===q.a?'ok':'ng'}"><b>${ans===q.a?'正解！':'ざんねん…'}</b>${q.e}</div>
-        <button class="btn block" type="button" data-nextq>${view.qi+1<L.quiz.length?'次の問題':'結果を見る'}</button>`:''}
+        <button class="btn block" type="button" data-nextq>${view.qi+1<view.qs.length?'次の問題':'結果を見る'}</button>`:''}
     </section>`;
   } else {
-    const correct=view.answers.filter((a,i)=>a===L.quiz[i].a).length;
-    const all = correct===L.quiz.length;
+    const correct=view.answers.filter((a,i)=>a===view.qs[i].q.a).length;
+    const all = correct===view.qs.length;
     const nextL=LESSONS[idx+1];
     quizHTML = `<section class="card q" id="quiz" style="text-align:center;align-items:center">
       <div class="eyebrow">ミニクイズの結果</div>
-      <div class="bignum">${correct}<small> / ${L.quiz.length} 問正解</small></div>
+      <div class="bignum">${correct}<small> / ${view.qs.length} 問正解</small></div>
       <p>${all?'全問正解！ このレッスンは<b>完了</b>です。':'全問正解で完了になります。もう一度挑戦してみましょう。'}</p>
       <div class="row" style="justify-content:center">
         ${all ? (doneCount()===LESSONS.length ? `<button class="btn" type="button" data-cert>修了証を見る</button>` : nextL?`<button class="btn" type="button" data-open="${nextL.id}">次のレッスンへ</button>`:'') : `<button class="btn" type="button" data-retry>もう一度</button>`}
@@ -1742,15 +1833,15 @@ function vLesson(){
     ${quizHTML}
   </div>`;
   app.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>go({name:'home'}));
-  const sq=app.querySelector('[data-startq]'); if(sq) sq.onclick=()=>{ view.phase='quiz'; view.qi=0; view.answers=[]; render(); scrollQuiz(); };
+  const sq=app.querySelector('[data-startq]'); if(sq) sq.onclick=()=>{ view.phase='quiz'; view.qs=pickQuiz(L); view.qi=0; view.answers=[]; render(); scrollQuiz(); };
   app.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{ view.answers[view.qi]=+b.dataset.ans; render(); scrollQuiz(); });
   const nq=app.querySelector('[data-nextq]'); if(nq) nq.onclick=()=>{
-    if (view.qi+1<L.quiz.length){ view.qi++; }
+    if (view.qi+1<view.qs.length){ view.qi++; }
     else { view.phase='result';
-      if (view.answers.every((a,i)=>a===L.quiz[i].a)){ if (S.lessons[L.id]!=='done') MJP.earn(5, 'きほん教室・レッスン'); S.lessons[L.id]='done'; if(doneCount()===LESSONS.length && !S.completedAt) S.completedAt=new Date().toISOString(); persist(); }
+      if (view.answers.every((a,i)=>a===view.qs[i].q.a)){ if (S.lessons[L.id]!=='done') MJP.earn(5, 'きほん教室・レッスン'); S.lessons[L.id]='done'; if(doneCount()===LESSONS.length && !S.completedAt) S.completedAt=new Date().toISOString(); persist(); }
     }
     render(); scrollQuiz(); };
-  const rt=app.querySelector('[data-retry]'); if(rt) rt.onclick=()=>{ view.phase='quiz'; view.qi=0; view.answers=[]; render(); scrollQuiz(); };
+  const rt=app.querySelector('[data-retry]'); if(rt) rt.onclick=()=>{ view.phase='quiz'; view.qs=pickQuiz(L, view.qs, view.answers); view.qi=0; view.answers=[]; render(); scrollQuiz(); };
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open));
   const c=app.querySelector('[data-cert]'); if(c) c.onclick=()=>go({name:'cert'});
 }
@@ -1784,13 +1875,16 @@ const PRACTICES=[
  ['mentsu','面子を作ってみよう','14枚の牌をタップして、順子・刻子・雀頭に分けよう','3問'],
  ['tenpai','テンパイかな？','13枚の手牌を見て、テンパイかどうかと待ち牌を当てよう','5問'],
  ['dora','ドラはどれ？','ドラ表示牌を見て、ドラの牌をすばやく選ぼう','10問'],
+ ['nani','何を切る？','14枚から1枚切って、テンパイにいちばん近づけよう','5問'],
+ ['agari','この手で和了れる？','役があるか、フリテンではないかを見分けよう','6問'],
+ ['fu','符はいくつ？','和了った手を見て、符を数えよう','5問'],
 ];
 function vPractice(){
   app.innerHTML = `<div class="stack">
     <h1 class="h-page">練習コーナー</h1>
     <p class="small muted">レッスンで学んだことを、ゲームで確かめましょう。いちばん良いスコアが「みんな」に表示されます。</p>
     <div class="prac-grid">${PRACTICES.map(([k,t,d,n])=>`<button type="button" class="prac-card" data-go="${k}"><span><b>${t}</b><br><span class="small muted">${d}（${n}）</span></span><span class="best"><small>ベスト</small>${S.best[k]||0}</span></button>`).join('')}</div>
-    <section class="card"><div class="eyebrow">ヒント</div><p class="small" style="margin-top:4px">「面子を作ってみよう」はレッスン3〜4、「テンパイかな？」はレッスン5、「ドラはどれ？」はレッスン10の内容です。</p></section>
+    <section class="card"><div class="eyebrow">ヒント</div><p class="small" style="margin-top:4px">「面子を作ってみよう」はレッスン3〜4、「テンパイかな？」はレッスン5、「ドラはどれ？」はレッスン10、「何を切る？」はレッスン14、「この手で和了れる？」はレッスン8・9、「符はいくつ？」はレッスン18の内容です。</p></section>
   </div>`;
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startPractice(b.dataset.go));
 }
@@ -1798,6 +1892,9 @@ function startPractice(k){
   if (k==='mentsu') go({name:'mentsu', round:0, total:0, ...newMentsu()});
   if (k==='tenpai') go({name:'tenpai', round:0, total:0, ...newTenpai()});
   if (k==='dora') go({name:'dora', round:0, total:0, correct:0, ...newDora()});
+  if (k==='nani') go({name:'nani', round:0, total:0, ...newNani()});
+  if (k==='agari') go({name:'agari', round:0, total:0, ...newAgari()});
+  if (k==='fu') go({name:'fu', round:0, total:0, ...newFu()});
 }
 function finishPractice(k, score, max, detail){
   const isBest = score > (S.best[k]||0);
@@ -1984,6 +2081,159 @@ function vDora(){
   };
 }
 
+// ---- 手牌の表示（和了牌と鳴いた面子を分けて見せる。hand は MJ.makeHand / genHand の形） ----
+function meldTiles(m){
+  return `<span class="tiles sm">${m.tiles.map((t,i)=>tileHTML(t, m.type==='ankan' ? {back:i===0||i===3} : {side:i===m.side})).join('')}</span>`;
+}
+function handView(h){
+  const c=h.concealed.slice(); c.splice(c.indexOf(h.win),1);
+  return `<div class="fig"><div class="figitem"><span class="lbl">手牌</span>${tilesFromIds(c,'hand')}</div>
+    <div class="figrow"><div class="figitem"><span class="lbl">${h.tsumo?'ツモした牌':'ロンする牌'}</span>${tilesFromIds([h.win])}</div>
+    ${h.melds.map(m=>`<div class="figitem"><span class="lbl">鳴いた面子</span>${meldTiles(m)}</div>`).join('')}</div></div>`;
+}
+const WIND=['東','南','西','北'];
+function situChips(h){
+  return `<div class="row small">${[`${WIND[h.round-27]}場`, `自分は${WIND[h.seat-27]}`, h.tsumo?'ツモ':'ロン', h.melds.some(m=>m.type!=='ankan')?'鳴きあり':'門前', h.riichi?'リーチ中':'リーチなし'].map(x=>`<span class="chip todo">${x}</span>`).join('')}</div>`;
+}
+function choiceButtons(list, right, ans){
+  return `<div class="choices">${list.map(([k,l])=>`<button type="button" class="choice ${ans==null?'':k===right?'ok':k===ans?'ng':''}" data-c="${k}" ${ans==null?'':'disabled'}><span>${l}</span></button>`).join('')}</div>`;
+}
+function nextButton(last){ return `<button class="btn block" type="button" data-next>${last?'結果を見る':'次の問題'}</button>`; }
+
+// ---- 何を切る？ ----
+const NANI_ROUNDS=5;
+const SHANTEN_JP=['テンパイ','一向聴','二向聴','三向聴'];
+// 14枚から1枚切ったときの、テンパイまでの遠さ s と、手が進む牌 kinds・残り枚数 n
+function naniEval(ids){
+  const c=toCounts(ids), seen=c.slice(), out=[];
+  for (let t=0;t<34;t++){
+    if (!c[t]) continue;
+    c[t]--; const s=MJ.shanten(c), kinds=[]; let n=0;
+    for (let k=0;k<34;k++){ if (c[k]>=4 || seen[k]>=4) continue; c[k]++; if (MJ.shanten(c)<s){ kinds.push(k); n+=4-seen[k]; } c[k]--; }
+    c[t]++; out.push({t,s,kinds,n});
+  }
+  return out.sort((a,b)=>a.s-b.s || b.n-a.n);
+}
+function newNani(){
+  for (let i=0;i<500;i++){
+    const h=randomWinningHand(), k=2+Math.floor(Math.random()*2);
+    for (let j=0;j<k;j++) h[Math.floor(Math.random()*14)]=Math.floor(Math.random()*34);
+    const c=toCounts(h); if (c.some(x=>x>4)) continue;
+    const s=MJ.shanten(c); if (s<0 || s>1) continue;
+    const ev=naniEval(h), best=ev.filter(x=>x.s===ev[0].s && x.n===ev[0].n);
+    if (!ev[0].n || best.length>2 || ev.length<8) continue;
+    return {hand:h.sort((a,b)=>a-b), ev, best:best.map(x=>x.t), ans:null, gain:0};
+  }
+  const h=toIds('234m67m345p11p78s1s4z'), ev=naniEval(h);
+  return {hand:h, ev, best:ev.filter(x=>x.s===ev[0].s&&x.n===ev[0].n).map(x=>x.t), ans:null, gain:0};
+}
+function toIds(s){ return MJ.parse(s).sort((a,b)=>a-b); }
+function vNani(){
+  const v=view, top=v.ev[0], mine=v.ans===null?null:v.ev.find(x=>x.t===v.ans), ok=mine&&v.best.includes(v.ans);
+  const line=x=>`<div class="figitem"><span class="lbl">${tileName(x.t)}を切ると ${SHANTEN_JP[x.s]||x.s+'向聴'}・${x.s===0?'待ち':'進む牌'}は${x.kinds.length}種類${x.n}枚</span>${tilesFromIds(x.kinds,'sm')}</div>`;
+  app.innerHTML=`<div class="stack">${practiceHead('何を切る？', v.round, NANI_ROUNDS, v.total)}
+    <section class="card stack" style="gap:12px">
+      <p class="qtext" style="font-size:15px">1枚切って、テンパイにいちばん近づけよう。<br><span class="small muted">切る牌をタップ。次に来るとうれしい牌が多いほど高得点です。</span></p>
+      <div class="tiles hand">${v.hand.map(t=>`<button type="button" class="pick" style="${v.ans===null?'':v.best.includes(t)?'outline:3px solid var(--ok);':t===v.ans?'outline:3px solid var(--ng);':''}" data-t="${t}" ${v.ans!==null?'disabled':''}>${tileHTML(t)}</button>`).join('')}</div>
+      ${mine?`<div class="feedback ${v.gain?'ok':'ng'}"><b>${ok?'正解！ ＋100点':v.gain?`おしい！ ＋${v.gain}点`:'ざんねん…'}</b>${ok?'手が進む牌がいちばん多くなる切り方です。':mine.s===top.s?`テンパイまでの遠さは同じですが、${tileName(v.best[0])}を切るほうが、手の進む牌が多くなります。`:`${tileName(v.ans)}を切ると、テンパイから遠ざかります。`}</div>
+        <div class="fig">${v.best.length>1?`<div class="cap">いちばん良い切り方：${v.best.map(tileName).join('・')}（どちらでも同じ）</div>`:''}${line(v.ev.find(x=>x.t===(ok?v.ans:v.best[0])))}${!ok&&mine.s===top.s?line(mine):''}<div class="cap">残り枚数は、自分の手牌だけを見て数えています。点数の高さや、守りは考えていません。</div></div>
+        ${nextButton(v.round+1>=NANI_ROUNDS)}`:''}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+    v.ans=+b.dataset.t; const x=v.ev.find(y=>y.t===v.ans);
+    v.gain = v.best.includes(v.ans) ? 100 : x.s===v.ev[0].s ? Math.round(70*x.n/v.ev[0].n) : 0;
+    v.total+=v.gain; render();
+  });
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=NANI_ROUNDS) return finishPractice('nani', v.total, NANI_ROUNDS*100, '手が進む牌の多さを考えて、切る牌を選びました。');
+    go({name:'nani', round:v.round+1, total:v.total, ...newNani()});
+  };
+}
+
+// ---- この手で和了れる？ ----
+const AGARI_ROUNDS=6;
+const AGARI_CHOICES=[['ok','和了れる'],['noyaku','役がないので和了れない'],['furiten','フリテンなので和了れない']];
+const rndInt=n=>Math.floor(Math.random()*n);
+function newAgari(want){
+  want = want || ['ok','ok','noyaku','noyaku','furiten'][rndInt(5)];
+  for (let i=0;i<3000;i++){
+    const all=randomWinningHand(), dec=decompose(toCounts(all),4,true);
+    if (!dec) continue;
+    const sets=dec.filter(g=>g.k!=='pair'), melds=[], conc=all.slice();
+    if (Math.random()<.45){
+      const g=sets[rndInt(4)], ts=groupTiles(g);
+      ts.forEach(t=>conc.splice(conc.indexOf(t),1));
+      if (g.k==='seq'){ const j=rndInt(3); melds.push({type:'chi', s:MJ.toStr([ts[j]])+MJ.toStr(ts.filter((_,x)=>x!==j)), side:0}); }
+      else melds.push({type:'pon', s:MJ.toStr(ts), side:rndInt(3)});
+    }
+    const win=conc[rndInt(conc.length)], rest=conc.slice(); rest.splice(rest.indexOf(win),1);
+    const tsumo = want!=='furiten' && Math.random()<.35;
+    const hand=MJ.makeHand({hand:MJ.toStr(rest), win:MJ.toStr([win]), melds, tsumo, riichi:!melds.length&&Math.random()<.3, seat:rndInt(4), round:rndInt(2)});
+    const r=MJ.analyze(hand); if (!r || r.valid!==(want!=='noyaku')) continue;
+    // 捨て牌。フリテンの問題（と、ときどき「フリテンでもツモなら和了れる」問題）には待ち牌を混ぜる
+    const waits=MJ.waits(toCounts(rest)); if (!waits.includes(win)) continue;
+    const used=toCounts(all), river=[];
+    const addRiver=t=>{ if (used[t]>=4) return false; used[t]++; river.push(t); return true; };
+    const mix = want==='furiten' || (want==='ok' && tsumo && Math.random()<.5);
+    if (mix){ const cand=shuffle(waits.filter(t=>used[t]<4)).sort((a,b)=>(a===win)-(b===win)); if (!cand.length) continue; addRiver(cand[0]); }
+    for (let g=0; river.length<7 && g<200; g++){ const t=rndInt(34); if (!waits.includes(t)) addRiver(t); }
+    return {hand, r, waits, river:shuffle(river), right:want, mix, ans:null};
+  }
+  return newAgari('ok');
+}
+function vAgari(){
+  const v=view, h=v.hand, yaku=(v.r.yakuman&&v.r.yakuman.length?v.r.yakuman:v.r.yaku||[]).map(y=>y.name).join('・');
+  const open=h.melds.length>0;
+  const why = v.right==='ok' ? `付く役：<b>${yaku}</b>。${v.mix?`${v.waits.filter(t=>v.river.includes(t)).map(tileName).join('・')}を捨てているのでフリテンですが、自分でツモったので和了れます。`:''}`
+    : v.right==='noyaku' ? `4面子1雀頭の形ですが、役が1つもありません。${open?'鳴いているので、リーチや門前のツモも付きません。':'リーチをしていれば、和了れました。'}`
+    : `待ち牌の<b>${v.waits.filter(t=>v.river.includes(t)).map(tileName).join('・')}</b>を自分で捨てているので、フリテンです。ロンはできませんが、ツモなら和了れます。`;
+  app.innerHTML=`<div class="stack">${practiceHead('この手で和了れる？', v.round, AGARI_ROUNDS, v.total)}
+    <section class="card stack" style="gap:12px">
+      <p class="qtext" style="font-size:15px">この牌で和了れますか？</p>
+      ${situChips(h)}${handView(h)}
+      <div class="figitem"><span class="lbl">自分の捨て牌</span>${tilesFromIds(v.river,'sm')}</div>
+      ${choiceButtons(AGARI_CHOICES, v.right, v.ans)}
+      ${v.ans!==null?`<div class="feedback ${v.ans===v.right?'ok':'ng'}"><b>${v.ans===v.right?'正解！ ＋100点':'ざんねん…'}</b>${why}<br>待ち：${v.waits.map(tileName).join('・')}</div>${nextButton(v.round+1>=AGARI_ROUNDS)}`:''}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ v.ans=b.dataset.c; if (v.ans===v.right) v.total+=100; render(); });
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=AGARI_ROUNDS) return finishPractice('agari', v.total, AGARI_ROUNDS*100, '役があるか、フリテンではないかを確かめました。');
+    go({name:'agari', round:v.round+1, total:v.total, ...newAgari()});
+  };
+}
+
+// ---- 符はいくつ？ ----
+const FU_ROUNDS=5, FU_ALL=[20,25,30,40,50,60,70,80,90,100,110];
+function newFu(){
+  for (let i=0;i<200;i++){
+    const g=MJ.genHand(), r=g.res;
+    if (!r.valid || (r.yakuman&&r.yakuman.length) || !r.fu || !FU_ALL.includes(r.fu)) continue;
+    if (r.fu===30 && Math.random()<.5) continue;             // 30符ばかりにならないように
+    const near=FU_ALL.filter(f=>f!==r.fu).sort((a,b)=>Math.abs(a-r.fu)-Math.abs(b-r.fu)).slice(0,3);
+    return {hand:g.hand, r, opts:[r.fu,...near].sort((a,b)=>a-b), ans:null};
+  }
+}
+function vFuPrac(){
+  const v=view, r=v.r, sum=r.fuItems.reduce((a,x)=>a+x[1],0);
+  app.innerHTML=`<div class="stack">${practiceHead('符はいくつ？', v.round, FU_ROUNDS, v.total)}
+    <section class="card stack" style="gap:12px">
+      <p class="qtext" style="font-size:15px">この和了りは何符？</p>
+      ${situChips(v.hand)}${handView(v.hand)}
+      ${choiceButtons(v.opts.map(f=>[String(f),`${f}符`]), String(r.fu), v.ans)}
+      ${v.ans!==null?`<div class="feedback ${v.ans===String(r.fu)?'ok':'ng'}"><b>${v.ans===String(r.fu)?'正解！ ＋100点':'ざんねん…'}</b>答えは${r.fu}符です。</div>
+        <div class="fig"><table class="t">${r.fuItems.map(([n,f])=>`<tr><td>${n}</td><td><b>${f}符</b></td></tr>`).join('')}<tr><td>合計</td><td><b>${sum}符${sum!==r.fu?` → ${r.fu}符`:''}</b></td></tr></table>${r.fuNote?`<div class="cap">${r.fuNote}</div>`:''}</div>
+        ${nextButton(v.round+1>=FU_ROUNDS)}`:''}
+    </section></div>`;
+  app.querySelector('[data-back]').onclick=()=>go({name:'practice'});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ v.ans=b.dataset.c; if (v.ans===String(r.fu)) v.total+=100; render(); });
+  const nx=app.querySelector('[data-next]'); if(nx) nx.onclick=()=>{
+    if (v.round+1>=FU_ROUNDS) return finishPractice('fu', v.total, FU_ROUNDS*100, '副底の20符から順に足して、符を数えました。');
+    go({name:'fu', round:v.round+1, total:v.total, ...newFu()});
+  };
+}
+
 // ---- 用語集 ----
 const KANA_ROWS=[['あ','あいうえおぁぃぅぇぉ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをん']];
 function kanaRow(r){ const ch=r[0]; const f=KANA_ROWS.find(([,s])=>s.includes(ch)); return f?f[0]:'他'; }
@@ -2014,12 +2264,12 @@ function vBoard(){
     body = `<section class="card"><p class="muted">${cloud.boardErr?'記録をまだ読みこめません。通信の状態を確認して、しばらくお待ちください。':'読みこんでいます…'}</p></section>`;
   } else {
     const rows = cloud.board.map(r=>({id:r.id, nick:String(r.nick||'').slice(0,16)||'ななし', done:Math.min(LESSONS.length,Math.max(0,+r.done||0)),
-      best:{mentsu:+r.best?.mentsu||0, tenpai:+r.best?.tenpai||0, dora:+r.best?.dora||0}}))
-      .sort((a,b)=> b.done-a.done || (b.best.mentsu+b.best.tenpai+b.best.dora)-(a.best.mentsu+a.best.tenpai+a.best.dora));
+      best:PKEYS.reduce((a,k)=>a+(+r.best?.[k]||0),0)}))
+      .sort((a,b)=> b.done-a.done || b.best-a.best);
     body = rows.length ? `<section class="card" style="padding-block:6px">${rows.map((r,i)=>`<div class="board-row ${r.id===cloud.uid?'me':''}">
       <span class="rk">${i+1}</span>
       <div style="min-width:0"><div class="nm" data-noruby data-nick="${i}"></div><div class="minibar"><i style="width:${r.done/LESSONS.length*100}%"></i></div><div class="small muted">${r.done} / ${LESSONS.length} レッスン${r.done===LESSONS.length?' <span class="chip done">修了</span>':''}</div></div>
-      <div class="sc">面子 ${r.best.mentsu}<br>テンパイ ${r.best.tenpai}<br>ドラ ${r.best.dora}</div></div>`).join('')}</section>`
+      <div class="sc">練習の合計<br>${r.best}点</div></div>`).join('')}</section>`
       : `<section class="card"><p>まだだれも記録がありません。レッスンを1つ終えると、ここに表示されます。</p></section>`;
     view._rows=rows;
   }

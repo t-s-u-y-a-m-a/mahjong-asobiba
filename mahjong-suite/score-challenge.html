@@ -992,7 +992,7 @@ details.wr .body{padding:0 12px 12px;display:flex;flex-direction:column;gap:12px
     // 形と待ち
     '面子': 'メンツ', '順子': 'シュンツ', '刻子': 'コーツ', '槓子': 'カンツ', '対子': 'トイツ', '搭子': 'ターツ', '雀頭': 'じゃんとう',
     '暗刻': 'アンコウ', '明刻': 'ミンコウ', '暗槓': 'アンカン', '明槓': 'ミンカン', '加槓': 'カカン', '大明槓': 'ダイミンカン', '副露': 'フーロ',
-    '両面': 'リャンメン', '嵌張': 'カンチャン', '辺張': 'ペンチャン', '単騎': 'たんき', '双碰': 'シャンポン', '聴牌': 'テンパイ', '一向聴': 'イーシャンテン', '向聴': 'シャンテン',
+    '両面': 'リャンメン', '嵌張': 'カンチャン', '辺張': 'ペンチャン', '単騎': 'たんき', '双碰': 'シャンポン', '聴牌': 'テンパイ', '一向聴': 'イーシャンテン', '二向聴': 'リャンシャンテン', '三向聴': 'サンシャンテン', '三面張': 'サンメンチャン', '向聴': 'シャンテン',
     '門前': 'メンゼン', '和了': 'あがり', '自摸': 'ツモ', '栄和': 'ロン', '放銃': 'ほうじゅう', '現物': 'げんぶつ', '壁': 'かべ',
     // 進行と点数
     '東場': 'トンば', '南場': 'ナンば', '東風戦': 'トンぷうせん', '半荘戦': 'ハンチャンせん', '半荘': 'ハンチャン', '連荘': 'レンチャン', '流局': 'りゅうきょく',
@@ -1323,7 +1323,7 @@ function vHome() {
       <button class="btn" data-start="${s}" type="button">スタート</button></div>`;
   };
   return `<div class="hello"><h1>${S.nick ? '<span data-noruby>' + esc(S.nick) + '</span>さん、' : ''}今日も一局！</h1><button class="linkbtn" data-act="nick" type="button">ニックネームを変える</button></div>
-    <div class="card"><div class="eyebrow">点数計算がはじめての人へ</div><p class="small">「麻雀きほん教室」のレッスン16〜18で、早見表・符の数え方・計算の流れを学べます。</p><a class="linkbtn" href="kihon-kyoshitsu.html#l16">点数計算のレッスンを開く</a></div>
+    <div class="card"><div class="eyebrow">点数計算がはじめての人へ</div><p class="small">「麻雀きほん教室」のレッスン17〜19で、早見表・符の数え方・計算の流れを学べます。</p><a class="linkbtn" href="kihon-kyoshitsu.html#l16">点数計算のレッスンを開く</a></div>
     <div class="card"><div class="eyebrow">答え方</div>
       <div class="seg" role="group" aria-label="答え方">
         <button type="button" data-mode="choice" aria-pressed="${S.mode === 'choice'}">初級：選択肢から選ぶ</button>
