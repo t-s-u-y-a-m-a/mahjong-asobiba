@@ -1,5 +1,5 @@
 <title>麻雀コンピューター対戦</title>
-<meta name="claude:search" content="コンピューター3人と打つリーチ麻雀の対局練習ゲーム。自分の手牌から捨てる牌をタップで選び、リーチ、ツモ、ロン、フリテンなどのルールどおりに進む。卓を上から見た画面で、各プレイヤーの捨て牌と点数が見える。">
+<meta name="claude:search" content="コンピューター3人と打つリーチ麻雀の対局練習ゲーム。東風戦か半荘戦を選び、自分の手牌から捨てる牌をタップで選んで、リーチ、ツモ、ロン、フリテンなどのルールどおりに進む。和了ると役・符・点数の内訳が出る。卓を上から見た画面で、各プレイヤーの捨て牌と点数が見える。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,6 +266,13 @@ button{font-family:inherit}
 .score-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .score-table td{padding:6px 4px;border-top:1px solid var(--mj-panel-line)}
 .score-table td:last-child{text-align:right}
+.score-table .up{color:#8fd6a8;text-align:right}.score-table .down{color:#f0a08e;text-align:right}
+.score-table tr.me td:first-child{color:var(--mj-gold);font-weight:700}
+.win-total{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;font-weight:700}
+.win-total b{font-family:var(--mj-font-display);font-size:26px;color:var(--mj-gold);font-variant-numeric:tabular-nums}
+.fu summary{cursor:pointer;font-size:13px;color:var(--mj-ink-dim);padding:6px 0}
+.dora-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mj-ink-dim)}
+.dora-line .tile{width:22px;height:30px}
 
 @media (max-width:520px){
   .mj-brand{font-size:15px}
@@ -281,7 +288,7 @@ button{font-family:inherit}
 
 <div class="mj-app" id="app">
   <header class="mj-bar">
-    <a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="mj-brand">麻雀 対局練習<span class="mj-stage">第1段階</span></div>
+    <a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="mj-brand">麻雀 対局練習</div>
     <div class="mj-bar-spacer"></div>
     <button class="mj-btn ghost small" id="menuBtn" type="button">メニュー</button>
   </header>
@@ -853,10 +860,11 @@ const MJ = (() => {
   K.setRandom(rand);
 
   // ---------- 対局の状態 ----------
-  function newGame() {
+  // rounds：1＝東風戦（東場だけ）、2＝半荘戦（東場と南場）
+  function newGame(rounds) {
     const start = Math.floor(rand() * 4);
     return {
-      v: 1,
+      v: 2, rounds: rounds === 1 ? 1 : 2,
       players: [0, 1, 2, 3].map(i => ({ name: i === 0 ? 'あなた' : 'CPU ' + i, ai: i !== 0, points: 25000 })),
       roundWind: 0, kyoku: 0, honba: 0, kyotaku: 0,
       startDealer: start, dealer: start, handCount: 0,
@@ -872,17 +880,47 @@ const MJ = (() => {
     s.wall = tiles;                     // ツモ山（末尾から引く）
     for (const p of s.players) {
       p.hand = []; p.river = []; p.riichi = false; p.furitenTemp = false; p.furitenRiichi = false;
+      p.ippatsu = false; p.doubleRiichi = false;
     }
     for (let r = 0; r < 13; r++) for (let d = 0; d < 4; d++) s.players[(s.dealer + d) % 4].hand.push(s.wall.pop());
     s.turn = s.dealer; s.phase = 'draw'; s.drawn = null; s.lastDiscard = null;
     s.pendingRiichi = -1; s.ronQueue = []; s.ronSeat = -1; s.result = null;
     s.handCount++;
   }
-  // 第1段階：親は毎局交代（連荘・終了判定は第2段階で実装）
+  // 局の結果から、次に進む先を決める（s は変えない）
+  //   連荘：親の和了、または流局で親がテンパイ。本場：親の和了と流局で1つ増え、子の和了で0に戻る
+  //   終わり：だれかが0点未満（トビ）、最後の局が終わって親が替わる、最後の局の親が連荘するが1位（やめて終わる）
+  function afterHand(s) {
+    const r = s.result, draw = r.type === 'ryukyoku';
+    const renchan = draw ? r.seats[s.dealer].tenpai : r.winner === s.dealer;
+    const last = s.roundWind === s.rounds - 1 && s.kyoku === 3;
+    let end = null;
+    if (s.players.some(p => p.points < 0)) end = 'tobi';
+    else if (last && !renchan) end = 'last';
+    else if (last && ranking(s)[0] === s.dealer) end = 'top';
+    return { renchan, end, honba: renchan || draw ? s.honba + 1 : 0 };
+  }
+  // 順位（席の番号を1位から順に）。同点なら、最初の親に近い席が上
+  function ranking(s) {
+    const order = i => (i - s.startDealer + 4) % 4;
+    return [0, 1, 2, 3].sort((a, b) => s.players[b].points - s.players[a].points || order(a) - order(b));
+  }
+  // 次の局へ。ゲームが終わったら phase を 'end' にする
   function nextHand(s) {
-    s.dealer = (s.dealer + 1) % 4;
-    s.kyoku = (s.kyoku + 1) % 4;
-    s.honba = 0;
+    const n = afterHand(s);
+    if (n.end) {
+      const rank = ranking(s);
+      s.players[rank[0]].points += s.kyotaku * 1000;   // 残った供託は1位がもらう
+      s.final = { why: n.end, rank, kyotaku: s.kyotaku };
+      s.kyotaku = 0; s.phase = 'end';
+      return;
+    }
+    s.honba = n.honba;
+    if (!n.renchan) {
+      s.dealer = (s.dealer + 1) % 4;
+      s.kyoku++;
+      if (s.kyoku === 4) { s.kyoku = 0; s.roundWind++; }
+    }
     startHand(s);
   }
 
@@ -895,16 +933,35 @@ const MJ = (() => {
     const w = waits(counts(p.hand));
     return { waits: w, river: w.length > 0 && isRiverFuriten(p, w), temp: p.furitenTemp, riichi: p.furitenRiichi };
   }
-  function canRon(s, seat) {
-    if (!s.lastDiscard || s.lastDiscard.seat === seat) return false;
-    const p = s.players[seat];
-    if (p.furitenTemp || p.furitenRiichi) return false;
-    const c = counts(p.hand);
-    const w = waits(c);
-    if (!w.includes(s.lastDiscard.id >> 2)) return false;
-    if (isRiverFuriten(p, w)) return false;
-    return true; // 役の有無は第2段階で判定
+  // 役・符・点数。tile は和了牌の個別ID、rest はそれを除いた13枚
+  function evalWin(s, seat, rest, tile, tsumo) {
+    const p = s.players[seat], ids = rest.concat(tile), riichi = p.riichi || p.doubleRiichi;
+    const count = inds => inds.reduce((n, d) => { const k = K.doraOf(d >> 2); return n + ids.filter(id => (id >> 2) === k).length; }, 0);
+    const ura = riichi ? [s.dead[5]] : [];
+    const dora = { omote: count(s.doraInd), aka: ids.filter(isRed).length, ura: count(ura) };
+    const first = tsumo && p.river.length === 0 && s.players.every(q => q.river.length <= 1);
+    const lastTile = s.wall.length === 0;
+    const r = K.analyze({
+      concealed: ids.map(kindOf).sort((a, b) => a - b), melds: [], win: tile >> 2, tsumo,
+      riichi, doubleRiichi: p.doubleRiichi, ippatsu: p.ippatsu,
+      haitei: tsumo && lastTile, houtei: !tsumo && lastTile,
+      tenhou: first && seat === s.dealer, chiihou: first && seat !== s.dealer,
+      seat: 27 + seatWind(s, seat), round: 27 + s.roundWind, dora: dora.omote + dora.aka + dora.ura,
+    });
+    return r && { r, dora, ura };
   }
+  // ロンできるか。'ok' / 'noyaku'（待ち牌だが役がない）/ null（待ち牌ではない、またはフリテン）
+  function ronState(s, seat) {
+    if (!s.lastDiscard || s.lastDiscard.seat === seat) return null;
+    const p = s.players[seat];
+    if (p.furitenTemp || p.furitenRiichi) return null;
+    const w = waits(counts(p.hand));
+    if (!w.includes(s.lastDiscard.id >> 2) || isRiverFuriten(p, w)) return null;
+    const e = evalWin(s, seat, p.hand, s.lastDiscard.id, false);
+    return e && e.r.valid ? 'ok' : 'noyaku';
+  }
+  const canRon = (s, seat) => ronState(s, seat) === 'ok';
+  // ツモは、鳴きがないので「門前清自摸和」がかならず付く
   function canTsumo(s, seat) {
     return s.phase === 'act' && s.turn === seat && isAgari(counts(s.players[seat].hand));
   }
@@ -935,6 +992,7 @@ const MJ = (() => {
     if (riichi && !riichiKinds(p.hand).includes(id >> 2)) throw new Error('その牌ではリーチできません');
     p.hand.splice(i, 1);
     p.furitenTemp = false;                 // 同巡内フリテンは自分の打牌で解除
+    p.ippatsu = false;                     // 一発は、リーチ後の自分の打牌で消える
     p.river.push({ id, riichi: !!riichi });
     s.lastDiscard = { seat, id };
     s.drawn = null;
@@ -948,6 +1006,7 @@ const MJ = (() => {
     if (s.pendingRiichi === seat) {        // ロンされなければリーチ成立、供託1000点
       const p = s.players[seat];
       p.riichi = true; p.points -= 1000; s.kyotaku++;
+      p.ippatsu = true; p.doubleRiichi = p.river.length === 1;
     }
     s.pendingRiichi = -1;
     s.turn = (seat + 1) % 4;
@@ -961,21 +1020,39 @@ const MJ = (() => {
     else { tile = s.drawn; from = seat; }
     const rest = p.hand.slice();
     if (type === 'tsumo') rest.splice(rest.indexOf(tile), 1);
-    const got = s.kyotaku;
-    p.points += got * 1000; s.kyotaku = 0;
+    const tsumo = type === 'tsumo';
+    const { r, dora, ura } = evalWin(s, seat, rest, tile, tsumo);
+    if (!r.valid) throw new Error('役がありません');
+    // 点棒のやり取り。1本場につき300点（ツモは1人100点ずつ）、供託は和了した人がもらう
+    const delta = [0, 0, 0, 0], got = s.kyotaku, pay = r.pay;
+    if (tsumo) {
+      for (let i = 0; i < 4; i++) if (i !== seat) {
+        const x = (seat === s.dealer ? pay.all : i === s.dealer ? pay.oya : pay.ko) + 100 * s.honba;
+        delta[i] -= x; delta[seat] += x;
+      }
+    } else { const x = pay.ron + 300 * s.honba; delta[from] -= x; delta[seat] += x; }
+    delta[seat] += got * 1000; s.kyotaku = 0;
+    s.players.forEach((q, i) => { q.points += delta[i]; });
     s.pendingRiichi = -1;
-    s.result = { type, winner: seat, from, tile, hand: rest.sort(cmpId), kyotakuGot: got };
+    s.result = {
+      type, winner: seat, from, tile, hand: rest.sort(cmpId), kyotakuGot: got, honba: s.honba, delta,
+      yaku: r.isYakuman ? r.yakuman.map(y => ({ name: y.name, han: 0 })) : r.yaku.map(y => ({ name: y.name, han: y.han })),
+      yakuman: r.isYakuman, dora, ura, riichi: p.riichi,
+      han: r.han, fu: r.fu, fuItems: r.fuItems, limit: pay.limit, payText: pay.text, total: pay.total,
+    };
     s.phase = 'result';
     return { kind: type, seat };
   }
   function ryukyoku(s) {
-    s.result = {
-      type: 'ryukyoku',
-      seats: s.players.map(p => {
-        const w = waits(counts(p.hand));
-        return { tenpai: w.length > 0, waits: w, hand: p.hand.slice().sort(cmpId) };
-      }),
-    };
+    const seats = s.players.map(p => {
+      const w = waits(counts(p.hand));
+      return { tenpai: w.length > 0, waits: w, hand: p.hand.slice().sort(cmpId) };
+    });
+    // テンパイ料：ノーテンの人がテンパイの人へ合計3000点（全員同じなら動かない）
+    const n = seats.filter(x => x.tenpai).length;
+    const delta = seats.map(x => n === 0 || n === 4 ? 0 : x.tenpai ? 3000 / n : -3000 / (4 - n));
+    s.players.forEach((p, i) => { p.points += delta[i]; });
+    s.result = { type: 'ryukyoku', seats, delta };
     s.phase = 'result';
     return { kind: 'ryukyoku' };
   }
@@ -1012,10 +1089,15 @@ const MJ = (() => {
       case 'checkRon': {
         while (s.ronQueue.length) {
           const seat = s.ronQueue.shift();
-          if (canRon(s, seat)) {
+          const st = ronState(s, seat);
+          if (st === 'ok') {
             if (s.players[seat].ai) return win(s, seat, 'ron');
             s.phase = 'humanRon'; s.ronSeat = seat;
             return { kind: 'askRon', seat };
+          }
+          if (st === 'noyaku') {               // 役がなくて和了れなくても、見逃しと同じ同巡内フリテンになる
+            s.players[seat].furitenTemp = true;
+            if (!s.players[seat].ai) return { kind: 'noYaku', seat };
           }
         }
         return finishDiscard(s);
@@ -1024,7 +1106,7 @@ const MJ = (() => {
     }
   }
 
-  // ---------- コンピューター（第1段階：単純にテンパイを目指す） ----------
+  // ---------- コンピューター（単純にテンパイを目指し、できればリーチする） ----------
   function seenCounts(s) {
     const c = new Array(34).fill(0);
     for (const p of s.players) for (const r of p.river) c[r.id >> 2]++;
@@ -1084,7 +1166,7 @@ const MJ = (() => {
     WIND_NAMES, HONOR_NAMES, kindOf, isRed, cmpId, tileName, counts, total,
     decompose, isAgari, isChiitoi, isKokushi, shanten, waits,
     newGame, startHand, nextHand, seatWind, step,
-    canRon, canTsumo, canRiichi, riichiKinds, furitenInfo,
+    canRon, ronState, evalWin, canTsumo, canRiichi, riichiKinds, furitenInfo, afterHand, ranking,
     doDiscard, win, humanRon, humanSkipRon, chooseDiscard, seenCounts,
     kit: K,   // 共通エンジン本体（役・点数の analyze など）
   };
@@ -1475,10 +1557,20 @@ const TileArt = (() => {
   let sel = null;          // 選択中の牌ID
   let riichiMode = false;  // リーチ宣言中（切る牌を選ぶ）
   let timer = null, holdUntil = 0, freshDiscard = false, resultOpen = false;
+  let notice = '', noticeUntil = 0;   // しばらく出しておく説明（役がなくてロンできないときなど）
 
   // ---------- 保存 ----------
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
-  function loadSaved() { try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+  function loadSaved() {
+    try {
+      const g = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (g && g.v === 1) {   // 役と点数が入る前の保存。局の途中なら半荘戦として続けられる
+        if (g.phase === 'result') return null;
+        g.v = 2; g.rounds = 2;
+      }
+      return g;
+    } catch (e) { return null; }
+  }
   function clearSaved() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
   // ---------- 表示ヘルパ ----------
@@ -1512,6 +1604,7 @@ const TileArt = (() => {
     const back = '<span class="tile back"></span>';
     $('#console').innerHTML =
       `<div class="c-round">${MJ.WIND_NAMES[G.roundWind]}${G.kyoku + 1}局</div>` +
+      `<div class="c-sub">${G.rounds === 1 ? '東風戦' : '半荘戦'}</div>` +
       `<div class="c-sub">${G.honba}本場・供託${G.kyotaku}本</div>` +
       `<div class="c-left">残り<b>${G.wall.length}</b>枚</div>` +
       `<div class="c-dora-label">ドラ表示牌</div>` +
@@ -1585,6 +1678,7 @@ const TileArt = (() => {
       const f = p.furitenRiichi ? '（見逃しのためフリテン）' : '';
       msg = `<span class="muted">リーチ中：自動でツモ切りします${f}</span>`;
     }
+    if (notice && Date.now() < noticeUntil) msg = notice + (acts.length ? `<br>${msg}` : '');
     $('#status').innerHTML = msg;
     setActions(acts);
   }
@@ -1613,6 +1707,11 @@ const TileArt = (() => {
     if (ev.kind === 'ron') { callout(ev.seat, 'ロン', 'ron'); }
     if (ev.kind === 'tsumo') { callout(ev.seat, 'ツモ', 'ron'); }
     if (ev.kind === 'ryukyoku') { callout(null, '流局'); }
+    if (ev.kind === 'noYaku') {
+      const d = G.lastDiscard;
+      notice = `${seatLabel(d.seat)}の <b>${MJ.tileName(d.id >> 2)}</b> は待ち牌ですが、<b>役がない</b>のでロンできません。リーチをしていれば和了れました。`;
+      noticeUntil = Date.now() + 5000; holdUntil = Date.now() + 2600;
+    }
   }
 
   // ---------- 進行 ----------
@@ -1626,7 +1725,7 @@ const TileArt = (() => {
   }
   function pump() {
     clearTimeout(timer);
-    if (!G || G.phase === 'idle') return;
+    if (!G || G.phase === 'idle' || G.phase === 'end') return;
     if (G.phase === 'result') { render(); return; }
     if (waitingHuman()) { render(); return; }
     let d = 0;
@@ -1685,7 +1784,8 @@ const TileArt = (() => {
     $('#panel').innerHTML = html;
     $('#overlay').hidden = false;
     const f = $('#panel').querySelector('[data-primary]');
-    if (f) f.focus();
+    if (f) f.focus({ preventScroll: true });   // 長い結果でも見出しから読めるように、一番上から見せる
+    $('#overlay').scrollTop = 0;
   }
   function closePanel() { $('#overlay').hidden = true; resultOpen = false; }
 
@@ -1693,7 +1793,46 @@ const TileArt = (() => {
     return `<div class="show-hand">${ids.map(id => tileSpan(id)).join('')}` +
       (winTile != null ? `<span class="gap"></span>${tileSpan(winTile, 'win')}` : '') + `</div>`;
   }
+  const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
+  function winDetail(r) {
+    const rows = r.yaku.map(y => [y.name, r.yakuman ? '役満' : y.han + '翻']);
+    if (!r.yakuman) {
+      if (r.dora.omote) rows.push(['ドラ', r.dora.omote + '翻']);
+      if (r.dora.aka) rows.push(['赤ドラ', r.dora.aka + '翻']);
+      if (r.dora.ura) rows.push(['裏ドラ', r.dora.ura + '翻']);
+    }
+    const head = r.yakuman ? '' : `${r.fu}符${r.han}翻`;
+    const lim = r.limit ? `<span class="badge on">${r.limit}</span>` : '';
+    let h = `<table class="score-table yaku"><tbody>${rows.map(([n, v]) => `<tr><td>${n}</td><td>${v}</td></tr>`).join('')}</tbody></table>`;
+    h += `<div class="win-total"><span>${head}</span>${lim}<b>${r.payText.replace(/\d+/g, x => fmt(+x))}</b></div>`;
+    const extra = [];
+    if (r.honba) extra.push(`${r.honba}本場で＋${fmt(r.honba * 300)}点`);
+    if (r.kyotakuGot) extra.push(`供託リーチ棒${r.kyotakuGot}本で＋${fmt(r.kyotakuGot * 1000)}点`);
+    if (extra.length) h += `<p class="note">${extra.join('、')}</p>`;
+    if (!r.yakuman && r.fuItems.length) {
+      const sum = r.fuItems.reduce((a, x) => a + x[1], 0);
+      h += `<details class="fu"><summary>符の内訳を見る</summary><table class="score-table"><tbody>${r.fuItems.map(([n, f]) => `<tr><td>${n}</td><td>${f}符</td></tr>`).join('')}` +
+        `<tr><td>合計</td><td>${sum}符${sum !== r.fu ? ` → ${r.fu}符` : ''}</td></tr></tbody></table>${r.han >= 5 ? '<p class="note">5翻以上なので、符は点数に関係しません。</p>' : ''}</details>`;
+    }
+    h += `<div class="dora-line"><span>ドラ表示牌</span>${G.doraInd.map(id => tileSpan(id)).join('')}${r.ura.length ? `<span>裏</span>${r.ura.map(id => tileSpan(id)).join('')}` : ''}</div>`;
+    return h;
+  }
+  const END_WHY = {
+    tobi: '持ち点が0点より少なくなった人が出たので、ここで終わりです（トビ）。',
+    last: '最後の局（オーラス）が終わりました。',
+    top: 'オーラスの親が1位のまま和了（またはテンパイ）したので、ここで終わりです。',
+  };
+  function showFinal() {
+    const f = G.final, my = f.rank.indexOf(0) + 1;
+    openPanel(`<h2>対局終了：あなたは${my}位</h2>
+      <p>${END_WHY[f.why]}</p>
+      <table class="score-table"><tbody>${f.rank.map((s, i) => `<tr class="${s === 0 ? 'me' : ''}"><td>${i + 1}位　${G.players[s].name}</td><td>${fmt(G.players[s].points)}点</td></tr>`).join('')}</tbody></table>
+      ${f.kyotaku ? `<p class="note">残っていた供託${fmt(f.kyotaku * 1000)}点は、1位の人がもらいました。</p>` : ''}
+      <div class="panel-actions"><button class="mj-btn" data-primary type="button" id="againBtn">もう一度対局する</button></div>`);
+    $('#againBtn').onclick = () => { G = null; clearSaved(); showStart(); };
+  }
   function showResult() {
+    if (G && G.phase === 'end') { showFinal(); return; }
     if (!G || G.phase !== 'result' || resultOpen) return;
     resultOpen = true;
     const r = G.result;
@@ -1705,7 +1844,8 @@ const TileArt = (() => {
     }
     let html = '';
     if (r.type === 'ryukyoku') {
-      html = `<h2>流局</h2><p class="note">山の牌がなくなりました。テンパイ料（ノーテン罰符）の支払いは第2段階で追加します。</p>`;
+      const n = r.seats.filter(x => x.tenpai).length;
+      html = `<h2>流局</h2><p class="note">山の牌がなくなりました。${n === 0 || n === 4 ? '全員が同じ状態なので、点数は動きません。' : `ノーテンの人がテンパイの人へ、合計3,000点を払います。`}</p>`;
       html += r.seats.map((x, seat) => `<div class="res-row"><div class="res-line">` +
         `<span class="nm">${seatLabel(seat)}</span><span class="badge ${x.tenpai ? 'on' : ''}">${x.tenpai ? 'テンパイ' : 'ノーテン'}</span>` +
         (x.tenpai ? `<span class="waits">待ち：${kindNames(x.waits)}</span>` : '') +
@@ -1717,17 +1857,19 @@ const TileArt = (() => {
       html += `<div class="res-row"><div class="res-line">` +
         (r.type === 'ron' ? `<span>${seatLabel(r.from)}の ${MJ.tileName(r.tile >> 2)} で和了</span>` : `<span>${MJ.tileName(r.tile >> 2)} をツモって和了</span>`) +
         `</div>${handHtml(r.hand, r.tile)}</div>`;
-      if (r.kyotakuGot) html += `<p>供託リーチ棒 ${r.kyotakuGot}本（${fmt(r.kyotakuGot * 1000)}点）を受け取りました。</p>`;
-      html += `<p class="note">第1段階では「和了の形」になっていれば和了できます。役の判定・符と点数の計算・点棒のやり取りは第2段階で追加します。</p>`;
+      html += winDetail(r);
     }
     html += `<table class="score-table"><tbody>${G.players.map((p, i) =>
-      `<tr><td>${MJ.WIND_NAMES[MJ.seatWind(G, i)]}　${p.name}</td><td>${fmt(p.points)}点</td></tr>`).join('')}</tbody></table>`;
-    html += `<div class="panel-actions"><button class="mj-btn" data-primary type="button" id="nextBtn">次の局へ</button></div>`;
+      `<tr class="${i === 0 ? 'me' : ''}"><td>${MJ.WIND_NAMES[MJ.seatWind(G, i)]}　${p.name}</td><td class="${r.delta[i] > 0 ? 'up' : r.delta[i] < 0 ? 'down' : ''}">${r.delta[i] ? signed(r.delta[i]) : ''}</td><td>${fmt(p.points)}点</td></tr>`).join('')}</tbody></table>`;
+    const nx = MJ.afterHand(G);
+    if (!nx.end && nx.renchan) html += `<p class="note">${seatLabel(G.dealer)}の連荘です。同じ局を${nx.honba}本場で続けます。</p>`;
+    html += `<div class="panel-actions"><button class="mj-btn" data-primary type="button" id="nextBtn">${nx.end ? '最終結果を見る' : '次の局へ'}</button></div>`;
     openPanel(html);
     $('#nextBtn').onclick = () => {
       closePanel();
-      MJ.nextHand(G); sel = null; riichiMode = false;
-      save(); render(); pump();
+      MJ.nextHand(G); sel = null; riichiMode = false; notice = '';
+      save(); render();
+      if (G.phase === 'end') showFinal(); else pump();
     };
   }
 
@@ -1737,32 +1879,37 @@ const TileArt = (() => {
   }
   function showStart() {
     const saved = loadSaved();
-    const canResume = saved && saved.v === 1 && saved.phase && saved.phase !== 'idle' && saved.players && saved.players[0].hand;
+    const canResume = saved && saved.v === 2 && saved.phase && !['idle', 'end'].includes(saved.phase) && saved.players && saved.players[0].hand;
     let html = `${heroTiles()}<h2>コンピューター対戦</h2>
-      <p>コンピューター3人と、日本のリーチ麻雀を打って練習します。</p>
-      <h3>この段階（第1段階）でできること</h3>
+      <p>コンピューター3人と、日本のリーチ麻雀を打って練習します。持ち点25,000点から始めて、最後に点数が多い人の勝ちです。</p>
+      <h3>ルール</h3>
       <ul>
-        <li>配牌・ツモ・打牌・リーチ</li>
-        <li>ツモ和了・ロン和了（和了の形になっていれば和了できます）</li>
-        <li>フリテン（捨て牌・同巡内・リーチ後の見逃し）</li>
-        <li>流局（山の牌がなくなったとき）</li>
+        <li>和了るには、<b>役が1つ以上</b>必要です。まよったらリーチしましょう。</li>
+        <li>和了ると、役・符・点数の内訳が見られます。</li>
+        <li>赤ドラが各色1枚あります。リーチして和了ると裏ドラも見られます。</li>
+        <li>親が和了るか、流局で親がテンパイなら連荘です。</li>
+        <li>だれかが0点より少なくなると、そこで終わりです。</li>
+        <li>チー・ポン・カンは、まだできません。</li>
       </ul>
-      <p class="note">操作：手牌をタップして選び、もう一度タップすると切ります。役・点数・鳴き・ヒントは次の段階で追加します。</p>
-      <div class="panel-actions">` +
-      (canResume ? `<button class="mj-btn ghost" type="button" id="newBtn">最初から</button><button class="mj-btn" data-primary type="button" id="resumeBtn">続きから</button>`
-        : `<button class="mj-btn" data-primary type="button" id="newBtn">対局を始める</button>`) +
-      `</div>`;
+      <p class="note">操作：手牌をタップして選び、もう一度タップすると切ります。役がまだ分からないときは、<a href="../mahjong-suite/kihon-kyoshitsu.html#l8" style="color:var(--mj-gold)">きほん教室のレッスン8</a>へ。</p>
+      ${canResume ? `<div class="panel-actions"><button class="mj-btn" data-primary type="button" id="resumeBtn">続きから（${saved.rounds === 1 ? '東風戦' : '半荘戦'}・${MJ.WIND_NAMES[saved.roundWind]}${saved.kyoku + 1}局）</button></div><h3>新しく始める</h3>` : ''}
+      <div class="panel-actions">
+        <button class="mj-btn ${canResume ? 'ghost' : ''}" ${canResume ? '' : 'data-primary'} type="button" id="newEast">東風戦（4局〜）</button>
+        <button class="mj-btn ghost" type="button" id="newHalf">半荘戦（8局〜）</button>
+      </div>`;
     openPanel(html);
-    $('#newBtn').onclick = startNew;
+    $('#newEast').onclick = () => startNew(1);
+    $('#newHalf').onclick = () => startNew(2);
     if (canResume) $('#resumeBtn').onclick = () => { G = saved; closePanel(); render(); if (G.phase === 'result') showResult(); else pump(); };
   }
-  function startNew() {
+  function startNew(rounds) {
     clearTimeout(timer);
-    G = MJ.newGame(); MJ.startHand(G); sel = null; riichiMode = false; holdUntil = 0;
+    G = MJ.newGame(rounds); MJ.startHand(G); sel = null; riichiMode = false; holdUntil = 0; notice = '';
     save(); closePanel(); render(); pump();
   }
   $('#menuBtn').onclick = () => {
     if (!G) return showStart();
+    if (G.phase === 'end') return showFinal();
     openPanel(`<h2>メニュー</h2>
       <p class="note">対局は自動で保存されます。閉じても次に開いたときに続きから再開できます。</p>
       <div class="panel-actions">
@@ -1770,7 +1917,7 @@ const TileArt = (() => {
         <button class="mj-btn" data-primary type="button" id="closeBtn">対局に戻る</button>
       </div>`);
     $('#closeBtn').onclick = () => { closePanel(); if (G.phase === 'result') showResult(); };
-    $('#restartBtn').onclick = startNew;
+    $('#restartBtn').onclick = () => { clearTimeout(timer); G = null; clearSaved(); resultOpen = false; showStart(); };
   };
 
   // 動作確認・将来の機能連携用（状態の参照と再描画）
