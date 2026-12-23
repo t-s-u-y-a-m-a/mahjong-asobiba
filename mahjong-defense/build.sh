@@ -10,6 +10,7 @@ KIT=../.claude/skills/mahjong-kit
   echo
   echo '<script data-mj="tiles"></script>'
   echo '<script data-mj="profile"></script>'
+  echo '<script data-mj="furigana"></script>'
   echo
   echo '<script>'; cat src/app.js; echo '</script>'
 } > index.html

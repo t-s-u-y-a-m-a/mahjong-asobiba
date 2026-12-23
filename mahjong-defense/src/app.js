@@ -338,7 +338,7 @@ function vHome() {
       <button class="btn" data-start="${k}" type="button">スタート</button></div>`;
   };
   const doneN = LESSONS.filter(l => S.done[l.id]).length;
-  return `<div class="hello"><h1>${S.nick ? esc(S.nick) + 'さん、' : ''}振り込まない練習をしよう</h1><button class="linkbtn" data-act="nick" type="button">ニックネームを変える</button></div>
+  return `<div class="hello"><h1>${S.nick ? '<span data-noruby>' + esc(S.nick) + '</span>さん、' : ''}振り込まない練習をしよう</h1><button class="linkbtn" data-act="nick" type="button">ニックネームを変える</button></div>
     <div class="card"><div class="row between"><div class="eyebrow">まずはレッスン</div><span class="chip">${doneN}/${LESSONS.length} 完了</span></div>
       <p class="small">現物・スジ・壁など、リーチに対して安全な牌を選ぶ考え方を7つのテーマで学べます。</p>
       <button class="btn ghost" data-v="learn" type="button" style="align-self:flex-start">レッスンを開く</button></div>
@@ -415,7 +415,7 @@ function vRank() {
     const list = Data.ranking.filter(r => r.best && r.best[k] && typeof r.best[k].score === 'number')
       .sort((a, b) => b.best[k].score - a.best[k].score || (a.best[k].time || 0) - (b.best[k].time || 0)).slice(0, 50);
     body = (Data.rankState === 'slow' ? '<p class="note">サーバーにつながりにくいため、表示が古いかもしれません。</p>' : '') +
-      (list.length ? `<div class="rank">${list.map((r, i) => `<div class="rk ${r.id === Data.uid ? 'me' : ''}"><div class="pos ${i === 0 ? 'p1' : ''}">${i + 1}</div><div style="min-width:0"><div class="nm">${esc(String(r.nick || 'ななしさん').slice(0, 12))}${r.id === Data.uid ? ' <span class="chip felt sm">あなた</span>' : ''}</div><div class="sub">${Number(r.best[k].correct) || 0}/10問・${Number(r.best[k].time) || 0}秒・${fmtDate(r.best[k].at)}</div></div><div class="sc">${Number(r.best[k].score) || 0}</div></div>`).join('')}</div>`
+      (list.length ? `<div class="rank">${list.map((r, i) => `<div class="rk ${r.id === Data.uid ? 'me' : ''}"><div class="pos ${i === 0 ? 'p1' : ''}">${i + 1}</div><div style="min-width:0"><div class="nm" data-noruby>${esc(String(r.nick || 'ななしさん').slice(0, 12))}${r.id === Data.uid ? ' <span class="chip felt sm">あなた</span>' : ''}</div><div class="sub">${Number(r.best[k].correct) || 0}/10問・${Number(r.best[k].time) || 0}秒・${fmtDate(r.best[k].at)}</div></div><div class="sc">${Number(r.best[k].score) || 0}</div></div>`).join('')}</div>`
         : '<p class="muted">まだだれも記録していません。最初の1位になりましょう！</p>');
   }
   const ro = Data.canWrite === false || Data.writeFail ? '<p class="note">このリンクでは、ランキングを見ることはできますが、スコアの登録はできません。</p>' : '';

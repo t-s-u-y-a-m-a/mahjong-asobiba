@@ -14,8 +14,9 @@ description: 麻雀（リーチ麻雀）のWebアプリ・ゲーム・クイズ�
 | `assets/engine.js` | 判定エンジン `MJ`（依存なし、ブラウザでも Node でも動く） | 和了・向聴・待ち・役・符・点数・手の生成 |
 | `assets/tiles.js` | 牌の SVG 描画 `Tiles` | 牌・手牌・副露を表示する |
 | `assets/profile.js` | 共通プロフィール `MJP`（全ゲーム共通のニックネームとメダル） | ニックネームを聞く・表示する、遊び終わりにメダルを渡す、ガチャでメダルを使う |
+| `assets/furigana.js` | 読みにくい麻雀用語に自動でルビを付ける `MJFurigana` | どのアプリにも入れる。用語や読みは DICT に足す。ニックネームを出す要素には `data-noruby` を付ける |
 | `assets/app-template.html` | 共通デザインのシェル（トップバー、タブ、カード、牌 CSS、保存処理、ルーター） | 新しいアプリの出発点 |
-| `scripts/inline.ps1` / `inline.js` | HTML の `<script data-mj="engine">` `<script data-mj="tiles">` `<script data-mj="profile">` に assets の最新版を流し込む | 組み込み・更新 |
+| `scripts/inline.ps1` / `inline.js` | HTML の `<script data-mj="engine">` `<script data-mj="tiles">` `<script data-mj="profile">` `<script data-mj="furigana">` に assets の最新版を流し込む | 組み込み・更新 |
 | `scripts/run_tests.ps1` | Node なしでテストを実行（Edge ヘッドレス）。`-Quiz` / `-Questions` で問題データも照合 | エンジンを触ったあと、問題データを作ったあと |
 | `scripts/test_engine.js` / `test_engine.html` | テスト本体（Node やブラウザでも動く） | 同上 |
 | `references/engine-api.md` | API の詳細と落とし穴 | エンジンを呼ぶコードを書く前に読む |

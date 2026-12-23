@@ -70,7 +70,7 @@ main{max-width:560px;margin:0 auto;padding-block:18px calc(96px + env(safe-area-
 .bignum small{font-size:15px;color:var(--muted);font-family:var(--f-ui);font-weight:700}
 /* lesson list */
 .lessons{display:flex;flex-direction:column;gap:8px}
-.lesson-item{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;
+.lesson-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .lesson-item .no{font-family:var(--f-display);font-size:18px;color:var(--felt);text-align:center;background:var(--surface-2);border-radius:10px;padding:4px 0}
 .lesson-item.done .no{background:var(--felt);color:var(--on-felt)}
@@ -90,7 +90,7 @@ main{max-width:560px;margin:0 auto;padding-block:18px calc(96px + env(safe-area-
 .note{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin-top:8px}
 .tag-ok{color:var(--ok);font-weight:800}
 .tag-ng{color:var(--ng);font-weight:800}
-table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t{display:table;height:auto;filter:none;border-radius:0;border-collapse:collapse;width:100%;font-size:13px} /* 牌パーツの .t（高さ固定）と名前がぶつかるので打ち消す */
 table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 table.t th{font-size:12px;color:var(--muted)}
 /* tiles */
@@ -185,7 +185,7 @@ table.t th{font-size:12px;color:var(--muted)}
 </style>
 
 <header class="topbar"><div class="topbar-in">
-  <a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="logo">麻雀きほん教室 <small id="nickTop"></small></div>
+  <a class="home-link" href="../index.html" aria-label="麻雀あそび場へ戻る">‹<span class="hl-t"> あそび場</span></a><div class="logo">麻雀きほん教室 <small id="nickTop" data-noruby></small></div>
   <button class="iconbtn" id="btnSettings" type="button">設定</button>
 </div></header>
 <main id="app"></main>
@@ -853,8 +853,12 @@ table.t th{font-size:12px;color:var(--muted)}
   function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
   function changed() { writeLocal(); listeners.forEach(function (f) { try { f(api); } catch (e) {} }); pushCloud(); }
 
-  // 他のタブで変わったら取り込む
-  try { root.addEventListener('storage', function (e) { if (e.key === KEY) { P = readLocal(); listeners.forEach(function (f) { try { f(api); } catch (er) {} }); } }); } catch (e) {}
+  // 他のタブで変わったとき・ブラウザの「戻る」で前の画面がそのまま戻ってきたときは、保存し直された値を読み直す
+  function reload() { P = readLocal(); listeners.forEach(function (f) { try { f(api); } catch (er) {} }); }
+  try {
+    root.addEventListener('storage', function (e) { if (e.key === KEY) reload(); });
+    root.addEventListener('pageshow', function (e) { if (e.persisted) reload(); });
+  } catch (e) {}
 
   function merge(r) {
     r = norm(r);
@@ -941,6 +945,118 @@ table.t th{font-size:12px;color:var(--muted)}
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script data-mj="furigana">
+/* mahjong-kit furigana.js：画面に出た読みにくい麻雀用語へ、自動で読み仮名（ルビ）を付ける。
+   使い方：data-mj="furigana" を付けた空の script 要素を置いて inline.ps1 で流し込むだけ。
+   ・あとから innerHTML で描き直した部分にも付く（MutationObserver）
+   ・同じ言葉は、段落・ボタン・セルごとに最初の1回だけ付ける（LIGHT の字はカードごとに1回）
+   ・直後に「（よみ）」と書いてある言葉、data-noruby の中、入力欄、SVG には付けない
+   ・ニックネームなど、人が入力した文字を出す要素には data-noruby を付けること */
+(function (root) {
+  'use strict';
+  // 中国語由来の読みはカタカナ、日本語の読みはひらがな
+  var DICT = {
+    // 役
+    '立直': 'リーチ', '門前清自摸和': 'メンゼンチンツモホー', '断么九': 'タンヤオ', '断幺九': 'タンヤオ', '平和': 'ピンフ',
+    '一盃口': 'イーペーコー', '二盃口': 'リャンペーコー', '三色同順': 'サンショクドウジュン', '三色同刻': 'サンショクドウコー', '三色': 'サンショク',
+    '一気通貫': 'イッキツウカン', '一通': 'イッツー', '混全帯么九': 'ホンチャンタイヤオチュー', '純全帯么九': 'ジュンチャンタイヤオチュー',
+    '混全帯幺九': 'ホンチャンタイヤオチュー', '純全帯幺九': 'ジュンチャンタイヤオチュー',
+    '対々和': 'トイトイホー', '三暗刻': 'サンアンコー', '三槓子': 'サンカンツ', '七対子': 'チートイツ', '小三元': 'ショウサンゲン',
+    '混老頭': 'ホンロウトウ', '混一色': 'ホンイーソー', '清一色': 'チンイーソー', '嶺上開花': 'リンシャンカイホー', '槍槓': 'チャンカン',
+    '海底摸月': 'ハイテイモーユエ', '海底撈月': 'ハイテイラオユエ', '河底撈魚': 'ホーテイラオユイ', '海底': 'ハイテイ', '河底': 'ホーテイ',
+    '国士無双': 'コクシムソウ', '四暗刻': 'スーアンコー', '大三元': 'ダイサンゲン', '字一色': 'ツーイーソー', '緑一色': 'リューイーソー',
+    '清老頭': 'チンロウトウ', '小四喜': 'ショウスーシー', '大四喜': 'ダイスーシー', '四槓子': 'スーカンツ', '九蓮宝燈': 'チューレンポートー',
+    '天和': 'テンホー', '地和': 'チーホー', '役満': 'やくまん', '役牌': 'やくはい', '一発': 'いっぱつ',
+    // 牌
+    '萬子': 'マンズ', '筒子': 'ピンズ', '索子': 'ソーズ', '字牌': 'じはい', '数牌': 'しゅうはい', '風牌': 'かぜはい', '三元牌': 'サンゲンパイ',
+    '么九牌': 'ヤオチューハイ', '幺九牌': 'ヤオチューハイ', '老頭牌': 'ロウトウハイ', '中張牌': 'チュンチャンパイ', '客風牌': 'オタかぜはい', '手牌': 'てはい', '配牌': 'はいパイ',
+    '打牌': 'だはい', '安牌': 'あんぱい', '王牌': 'ワンパイ', '嶺上牌': 'リンシャンハイ', '表示牌': 'ひょうじはい', '宣言牌': 'せんげんはい',
+    '場風牌': 'ばかぜはい', '自風牌': 'じかぜはい', '連風牌': 'レンフォンパイ', '場風': 'ばかぜ', '自風': 'じかぜ', '麻雀牌': 'マージャンはい', '發': 'ハツ',
+    // 形と待ち
+    '面子': 'メンツ', '順子': 'シュンツ', '刻子': 'コーツ', '槓子': 'カンツ', '対子': 'トイツ', '搭子': 'ターツ', '雀頭': 'じゃんとう',
+    '暗刻': 'アンコウ', '明刻': 'ミンコウ', '暗槓': 'アンカン', '明槓': 'ミンカン', '加槓': 'カカン', '大明槓': 'ダイミンカン', '副露': 'フーロ',
+    '両面': 'リャンメン', '嵌張': 'カンチャン', '辺張': 'ペンチャン', '単騎': 'たんき', '双碰': 'シャンポン', '聴牌': 'テンパイ', '一向聴': 'イーシャンテン', '向聴': 'シャンテン',
+    '門前': 'メンゼン', '和了': 'あがり', '自摸': 'ツモ', '栄和': 'ロン', '放銃': 'ほうじゅう', '現物': 'げんぶつ', '壁': 'かべ',
+    // 進行と点数
+    '東場': 'トンば', '南場': 'ナンば', '東風戦': 'トンぷうせん', '半荘戦': 'ハンチャンせん', '半荘': 'ハンチャン', '連荘': 'レンチャン', '流局': 'りゅうきょく',
+    '上家': 'かみちゃ', '下家': 'しもちゃ', '対面': 'トイメン', '東家': 'トンチャ', '南家': 'ナンチャ', '西家': 'シャーチャ', '北家': 'ペーチャ',
+    '点棒': 'てんぼう', '供託': 'きょうたく', '罰符': 'ばっぷ', '副底': 'フーテイ', '翻数': 'ハンすう', '跳満': 'はねまん', '満貫': 'まんがん', '倍満': 'ばいまん', '三倍満': 'さんばいまん',
+    '本場': 'ほんば', '見逃': 'みのが', '喰': 'く', '巡': 'じゅん', '卓': 'たく', '伏': 'ふ', '内訳': 'うちわけ', '天井': 'てんじょう',
+    // 1字
+    '捨て牌': 'すてはい', '牌山': 'はいやま', '河': 'ホー', '牌': 'はい', '符': 'ふ', '翻': 'ハン', '萬': 'マン', '筒': 'ピン', '索': 'ソー'
+  };
+  var LIGHT = { '牌': 1, '符': 1, '翻': 1, '萬': 1, '筒': 1, '索': 1, '役満': 1, '卓': 1, '巡': 1, '河': 1 };
+  var RE = new RegExp(Object.keys(DICT).sort(function (a, b) { return b.length - a.length; }).join('|'), 'g');
+  var SKIP = 'script,style,textarea,select,input,svg,ruby,title,[data-noruby],[contenteditable]';
+  var BLOCK = 'p,li,td,th,button,a,h1,h2,h3,h4,dt,dd,label,summary';
+  var CARD = '.card,.sheet,section,dialog,[role=dialog],table,main';
+
+  function reading(w, s, i) {
+    var next = s.slice(i + w.length), prev = s.charAt(i - 1);
+    if (/^（[ぁ-んァ-ヶー]+[）・、／]/.test(next)) return '';                       // すでに読みが書いてある
+    if (w === '和了' && /^[らりるれろっ]/.test(next)) return 'あが';       // 和了る
+    if ((w === '萬' || w === '筒' || w === '索') && !/[一二三四五六七八九]/.test(prev)) return '';   // 検索 などは対象外
+    if (w === '一通' && /^り/.test(next)) return '';                      // 一通り（ひととおり）
+    if (w === '伏' && !/^せ/.test(next)) return '';
+    if (w === '喰' && !/^[いっうわ]/.test(next)) return '';
+    if (w === '見逃' && !/^[しさすせ]/.test(next)) return '';
+    if (w === '翻' && !/[0-9０-９一二三四五六七八九十+＋}\s]/.test(prev || ' ')) return '';
+    return DICT[w];
+  }
+  function has(scope, w) {
+    var list = scope.querySelectorAll('ruby[data-w]');
+    for (var i = 0; i < list.length; i++) if (list[i].getAttribute('data-w') === w) return true;
+    return false;
+  }
+  function apply(node) {
+    var s = node.nodeValue, el = node.parentElement;
+    if (!s || !el) return;
+    RE.lastIndex = 0;
+    if (!RE.test(s) || el.closest(SKIP)) return;
+    var block = el.closest(BLOCK) || el, card = el.closest(CARD) || block;
+    var seen = {}, frag = document.createDocumentFragment(), pos = 0, m, n = 0;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(s))) {
+      var w = m[0], r = reading(w, s, m.index);
+      if (!r || seen[w] || has(LIGHT[w] ? card : block, w)) continue;
+      seen[w] = 1; n++;
+      if (m.index > pos) frag.appendChild(document.createTextNode(s.slice(pos, m.index)));
+      if (/[・、／/＋]/.test(s.charAt(m.index - 1))) frag.appendChild(document.createElement('wbr'));   // ルビが続くと折り返されないため
+      var ruby = document.createElement('ruby'), rt = document.createElement('rt');
+      ruby.setAttribute('data-w', w); ruby.appendChild(document.createTextNode(w));
+      rt.textContent = r; ruby.appendChild(rt); frag.appendChild(ruby);
+      pos = m.index + w.length;
+    }
+    if (!n) return;
+    if (pos < s.length) frag.appendChild(document.createTextNode(s.slice(pos)));
+    // flex / grid の直下では、文字とルビが別々の部品に分かれて並びが崩れるので1つに包む
+    if (/flex|grid/.test(getComputedStyle(el).display)) { var box = document.createElement('mj-f'); box.appendChild(frag); frag = box; }
+    el.replaceChild(frag, node);
+  }
+  function scan(n) {
+    if (!n.isConnected) return;
+    if (n.nodeType === 3) { apply(n); return; }
+    if (n.nodeType !== 1 || n.closest(SKIP)) return;
+    var w = document.createTreeWalker(n, 4), list = [], t;
+    while ((t = w.nextNode())) list.push(t);
+    list.forEach(apply);
+  }
+  function start() {
+    var st = document.createElement('style');
+    st.textContent = 'ruby[data-w]{ruby-align:center;white-space:nowrap}ruby[data-w]>rt{font-size:max(.5em,8px);font-weight:500;line-height:1.1;letter-spacing:0;color:inherit;opacity:.85;user-select:none;-webkit-user-select:none}';
+    document.head.appendChild(st);
+    var ob = new MutationObserver(function (recs) {
+      recs.forEach(function (r) { if (r.type === 'characterData') scan(r.target); else r.addedNodes.forEach(scan); });
+      ob.takeRecords();
+    });
+    scan(document.body);
+    ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  root.MJFurigana = { DICT: DICT, scan: scan };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})(window);
+
+</script>
 <script>
 // ===================== 牌の基本 =====================
 // 牌の属性・名前・ドラは mahjong-kit の MJ を使う（numOf は字牌で 0 になるが、この画面では字牌に使っていない）
@@ -950,7 +1066,7 @@ const { isHonor, numOf, suitOf, tileName, doraOf, toCounts } = MJ;
 const tileSVG = (t, o={}) => Tiles.svg(t, o);
 function tileHTML(t, o={}){
   const nm = o.back ? '' : tileName(t);
-  return `<span class="tile${o.side?' side':''}">${tileSVG(t,o)}<span class="nm">${nm||'&nbsp;'}</span></span>`;
+  return `<span class="tile${o.side?' side':''}">${tileSVG(t,o)}<span class="nm" data-noruby>${nm||'&nbsp;'}</span></span>`;
 }
 // 記法: "123m 456p 11z"  ^=次の牌を横向き  ?=伏せ牌  スペース=すき間（この画面だけの図用の記法。1枚ずつ MJ.parse で牌にする）
 function parseTiles(str){
@@ -1179,7 +1295,7 @@ const LESSONS = [
     <tr><td>七対子（チートイツ）</td><td>2</td><td>対子を7つ</td></tr>
     <tr><td>対々和（トイトイ）</td><td>2</td><td>刻子4つ</td></tr>
     <tr><td>混一色（ホンイツ）</td><td>3（鳴くと2）</td><td>1種類の数牌と字牌だけ</td></tr></table>
-    <p class="note">ほかの役は、あとで「役ガチャ＆役図鑑」でくわしく学べます。断么九を鳴いても使えるかどうかは、ルールによってちがうことがあります（使えるルールが一般的です）。</p>`},
+    <p class="note">ほかの役は、レッスン14・15で学びます。「役ガチャ図鑑」で集めながら覚えることもできます。断么九を鳴いても使えるかどうかは、ルールによってちがうことがあります（使えるルールが一般的です）。</p>`},
    {h:'役の例', body:`<p>下の手は2〜8の数牌だけでできているので、<b>断么九</b>で和了れます。</p>`,
     fig:`${T('234m 666p 345s 678s 88m','hand')}`},
    {h:'ドラは役ではない', body:`<p>ドラ（あとで説明）は点数を増やしてくれますが、<b>役ではありません</b>。ドラだけでは和了れないので注意しましょう。</p>`}
@@ -1261,12 +1377,115 @@ const LESSONS = [
     <li>牌を強くたたきつけない。山や手牌を崩さないように気をつける</li>
     <li>ほかの人の手牌をのぞかない。自分の手牌も見せないようにする</li>
     <li>考えすぎて長く止まらないよう、テンポよく打つ</li></ul>`},
-   {h:'さあ、練習しよう', body:`<p>ここまでで、麻雀の基本はばっちりです。「練習」タブで、面子づくり・テンパイ判定・ドラ当てに挑戦してみましょう。</p>`}
+   {h:'さあ、練習しよう', body:`<p>ここまでで、遊び方の基本はばっちりです。「練習」タブで、面子づくり・テンパイ判定・ドラ当てに挑戦してみましょう。</p><p>次のレッスンからは、もっと多くの役と点数計算を学びます。守り方（安全な牌の見つけ方）は、「麻雀守備クイズ」の中のレッスンで学べます。</p>`}
   ],
   quiz:[
    {q:'右どなりの人のことを何という？', c:['上家（カミチャ）','対面（トイメン）','下家（シモチャ）'], a:2, e:'右どなりは下家、左どなりは上家、向かいは対面です。'},
    {q:'ほかの人の捨て牌で和了ることを何という？', c:['ツモ','ロン','ポン'], a:1, e:'ほかの人の捨て牌で和了るのはロンです。'},
    {q:'捨て牌のマナーとして正しいのは？', c:['好きな場所にばらばらに置く','6枚ずつきれいに並べる','手牌の上に重ねる'], a:1, e:'捨て牌は自分の前に6枚ずつ並べると、みんなが見やすくなります。'}
+  ]}
+,
+{ id:'l14', title:'役を増やそう', sub:'三色・一通・チャンタなど',
+  sections:[
+   {h:'数字のならびで作る役', body:`<p>順子の組み合わせで付く役です。</p><ul><li><b>三色同順（サンショク）</b>・2翻：同じ数字の順子を、萬子・筒子・索子で1つずつ</li><li><b>一気通貫（イッツー）</b>・2翻：同じ種類で 123・456・789</li><li><b>二盃口（リャンペーコー）</b>・3翻：一盃口が2つ。門前だけ</li></ul>`,
+    fig:`<div class="figitem"><span class="lbl">三色同順</span>${T('345m 345p 345s','hand')}</div><div class="figitem"><span class="lbl">一気通貫</span>${T('123p 456p 789p','hand')}</div><div class="figitem"><span class="lbl">二盃口</span>${T('223344m 667788p','hand')}</div>`},
+   {h:'么九牌を使う役', body:`<ul><li><b>混全帯么九（チャンタ）</b>・2翻：どの面子にも雀頭にも、1・9か字牌が入っている</li><li><b>純全帯么九（ジュンチャン）</b>・3翻：チャンタのうち、字牌を使わないもの</li><li><b>混老頭（ホンロウトウ）</b>・2翻：1・9と字牌だけで作る。かならず対々和か七対子も付く</li></ul>`,
+    fig:`<div class="figitem"><span class="lbl">チャンタの例</span>${T('123m 789p 999s 111z 44z','hand')}</div><div class="figitem"><span class="lbl">ジュンチャンの例</span>${T('123m 789m 123p 999s 11p','hand')}</div>`},
+   {h:'刻子・槓子で作る役', body:`<ul><li><b>三暗刻（サンアンコー）</b>・2翻：鳴かずに自分でそろえた刻子（暗刻）が3つ</li><li><b>三色同刻（サンショクドウコー）</b>・2翻：同じ数字の刻子を3種類で</li><li><b>小三元（ショウサンゲン）</b>・2翻：白・發・中のうち2つが刻子、残り1つが雀頭。役牌2つ分も足して、合わせて4翻以上</li><li><b>三槓子（サンカンツ）</b>・2翻：カンを3回</li></ul>`,
+    fig:`<div class="figitem"><span class="lbl">小三元の形</span>${T('555z 666z 77z','hand')}</div>`},
+   {h:'1種類の数牌だけで作る役', body:`<p><b>清一色（チンイツ）</b>・6翻：1種類の数牌だけで作ります。字牌も混ぜる混一色（3翻）より、ずっと高い役です。</p>`,
+    fig:`${T('123m 345m 678m 999m 55m','hand')}`},
+   {h:'鳴くと翻が下がる役', body:`<p>鳴くと1翻下がることを<b>食い下がり</b>といいます。門前でないと付かない役もあります。</p><table class="t"><tr><th>鳴いたとき</th><th>役</th></tr>
+    <tr><td>1翻下がる</td><td>三色同順・一気通貫・チャンタ（2→1）、ジュンチャン・混一色（3→2）、清一色（6→5）</td></tr>
+    <tr><td>付かない（門前だけ）</td><td>リーチ・ツモ・平和・一盃口・二盃口・七対子</td></tr>
+    <tr><td>変わらない</td><td>断么九・役牌・対々和・三暗刻・三色同刻・小三元・混老頭・三槓子</td></tr></table>`}
+  ],
+  quiz:[
+   {q:'この形で付く役は？', tiles:'456m 456p 456s', c:['一気通貫','三色同順','三暗刻'], a:1, e:'同じ数字の順子が3種類そろっているので、三色同順です。'},
+   {q:'一気通貫（門前で2翻）を鳴いて作ると何翻？', c:['0翻（付かない）','1翻','2翻'], a:1, e:'一気通貫は食い下がりの役なので、鳴くと1翻になります。'},
+   {q:'鳴いても翻が下がらない役は？', c:['対々和','混一色','三色同順'], a:0, e:'対々和は鳴いても2翻のままです。混一色は3→2翻、三色同順は2→1翻に下がります。'}
+  ]},
+{ id:'l15', title:'運の役と役満', sub:'一発・海底・役満',
+  sections:[
+   {h:'タイミングで付く役', body:`<p>手の形ではなく、和了ったときの状況で付く役です。</p><table class="t"><tr><th>役</th><th>翻</th><th>どんなとき</th></tr>
+    <tr><td>一発（イッパツ）</td><td>1</td><td>リーチしてから1巡以内に、だれも鳴かないうちに和了る</td></tr>
+    <tr><td>ダブル立直</td><td>2</td><td>最初の打牌でリーチする（その前にだれも鳴いていないとき）。ふつうのリーチの1翻の代わり</td></tr>
+    <tr><td>海底摸月（ハイテイ）</td><td>1</td><td>山の最後の1枚でツモ和了り</td></tr>
+    <tr><td>河底撈魚（ホーテイ）</td><td>1</td><td>最後に捨てられた牌でロン</td></tr>
+    <tr><td>嶺上開花（リンシャン）</td><td>1</td><td>カンのあとに補充した牌でツモ和了り</td></tr>
+    <tr><td>槍槓（チャンカン）</td><td>1</td><td>ほかの人が加槓した牌でロン</td></tr></table>`},
+   {h:'役満（ヤクマン）とは', body:`<p>とくべつに作るのがむずかしい役です。翻や符を数えなくても、<b>子は32000点、親は48000点</b>と決まっています。</p>`},
+   {h:'おもな役満', body:`<table class="t"><tr><th>役満</th><th>形</th></tr>
+    <tr><td>国士無双</td><td>么九牌13種類＋そのどれか1枚</td></tr>
+    <tr><td>四暗刻（スーアンコー）</td><td>暗刻が4つ</td></tr>
+    <tr><td>大三元（ダイサンゲン）</td><td>白・發・中がすべて刻子</td></tr>
+    <tr><td>字一色（ツーイーソー）</td><td>字牌だけ</td></tr>
+    <tr><td>緑一色（リューイーソー）</td><td>緑だけの牌（2・3・4・6・8索と發）</td></tr>
+    <tr><td>清老頭（チンロウトウ）</td><td>1と9の数牌だけ</td></tr>
+    <tr><td>小四喜・大四喜</td><td>風牌の刻子が3つ＋残りが雀頭・風牌の刻子が4つ</td></tr>
+    <tr><td>四槓子（スーカンツ）</td><td>カンを4回</td></tr>
+    <tr><td>九蓮宝燈（チューレン）</td><td>門前で1種類の数牌の 1112345678999＋同じ種類の1枚</td></tr>
+    <tr><td>天和・地和</td><td>親が配られた14枚で和了り・子が最初のツモで和了り</td></tr></table>`,
+    fig:`<div class="figitem"><span class="lbl">大三元の例</span>${T('555z 666z 777z 234m 99p','hand')}</div>`}
+  ],
+  quiz:[
+   {q:'一発が付くのは、リーチしてからいつまでに和了ったとき？', c:['1巡以内','3巡以内','流局するまで'], a:0, e:'リーチしてから1巡以内です。その間にだれかが鳴くと、一発は消えます。'},
+   {q:'白・發・中がすべて刻子の役満は？', c:['小三元','大三元','字一色'], a:1, e:'3つとも刻子なら大三元（役満）、2つが刻子で1つが雀頭なら小三元（2翻）です。'},
+   {q:'子が役満で和了ったときの点数は？', c:['8000点','16000点','32000点'], a:2, e:'子の役満は32000点、親なら48000点です。'}
+  ]},
+{ id:'l16', title:'点数計算① 点数の決まり方', sub:'翻と符、早見表、満貫',
+  sections:[
+   {h:'点数は「翻」と「符」で決まる', body:`<p>和了りの点数は、<b>翻（ハン）</b>と<b>符（ふ）</b>の2つで決まります。</p><ul><li><b>翻</b>：役の翻をすべて足し、ドラの枚数も足したもの。1翻増えると、点数はだいたい2倍になります。</li><li><b>符</b>：手の形や待ちで決まる、細かい数。30符と40符がよく出ます。</li></ul><p>親は、子の<b>約1.5倍</b>になります。</p>`},
+   {h:'まず覚えたい早見表（ロン）', body:`<p>符と翻が分かれば、表で点数が決まります。はじめは30符の列だけでも十分です。</p><table class="t"><tr><th>翻</th><th>子・30符</th><th>子・40符</th><th>親・30符</th><th>親・40符</th></tr>
+    <tr><td>1翻</td><td>1000</td><td>1300</td><td>1500</td><td>2000</td></tr>
+    <tr><td>2翻</td><td>2000</td><td>2600</td><td>2900</td><td>3900</td></tr>
+    <tr><td>3翻</td><td>3900</td><td>5200</td><td>5800</td><td>7700</td></tr>
+    <tr><td>4翻</td><td>7700</td><td>8000（満貫）</td><td>11600</td><td>12000（満貫）</td></tr></table>`},
+   {h:'5翻からは符を数えなくてよい', body:`<p>5翻以上は、翻だけで点数が決まります。</p><table class="t"><tr><th>名前</th><th>翻</th><th>子</th><th>親</th></tr>
+    <tr><td>満貫（マンガン）</td><td>5</td><td>8000</td><td>12000</td></tr>
+    <tr><td>跳満（ハネマン）</td><td>6〜7</td><td>12000</td><td>18000</td></tr>
+    <tr><td>倍満（バイマン）</td><td>8〜10</td><td>16000</td><td>24000</td></tr>
+    <tr><td>三倍満</td><td>11〜12</td><td>24000</td><td>36000</td></tr>
+    <tr><td>役満</td><td>13以上</td><td>32000</td><td>48000</td></tr></table><p>3〜4翻でも、符が高くて計算した点数が満貫をこえるときは、満貫になります。</p>`},
+   {h:'ロンとツモで払う人がちがう', body:`<ul><li><b>ロン</b>：牌を捨てた人が、1人で全部払う</li><li><b>子のツモ</b>：親が半分くらい、子2人が4分の1くらいずつ払う。「1000-2000」は、子が1000点ずつ、親が2000点という意味</li><li><b>親のツモ</b>：子3人が同じ点数を払う。「2000オール」は、3人が2000点ずつという意味</li></ul>`},
+   {h:'本場と供託', body:`<p>連荘などで本場が増えると、1本場につき<b>300点</b>が足されます（ツモなら1人100点ずつ）。リーチのときに出された1000点棒も、和了った人がもらいます。</p><p class="note">「点数計算チャレンジ」では、本場と供託は出題しません。</p>`}
+  ],
+  quiz:[
+   {q:'子が30符3翻でロン。点数は？', c:['2000点','3900点','5200点'], a:1, e:'早見表の「子・30符」の3翻は3900点です。'},
+   {q:'リーチ・ツモ・タンヤオ・ドラ2枚。合わせて何翻？', c:['3翻','4翻','5翻'], a:2, e:'役が1＋1＋1＝3翻、ドラが2翻で、合わせて5翻。満貫です。'},
+   {q:'「2000オール」の意味は？', c:['1人が2000点払う','子3人が2000点ずつ払う','3人で合計2000点払う'], a:1, e:'親のツモ和了りで、子3人が2000点ずつ払います。親は合計6000点もらいます。'}
+  ]},
+{ id:'l17', title:'点数計算② 符の数え方', sub:'20符から足して、切り上げる',
+  sections:[
+   {h:'符は足し算', body:`<p>どの手も<b>20符</b>（副底）から始めて、次のものを足します。最後に<b>10符単位で切り上げ</b>ます。例：32符 → 40符。</p><ol style="margin:6px 0 0;padding-left:1.3em"><li>和了り方（門前ロン・ツモ）</li><li>刻子と槓子</li><li>雀頭</li><li>待ちの形</li></ol>`},
+   {h:'1. 和了り方', body:`<table class="t"><tr><td>門前でロン</td><td><b>10符</b></td></tr><tr><td>ツモ（平和は除く）</td><td><b>2符</b></td></tr><tr><td>鳴いてロン</td><td>0符</td></tr></table>`},
+   {h:'2. 刻子と槓子', body:`<p>順子は0符です。刻子は、么九牌だと2倍、自分でそろえた暗刻だと2倍、槓子だと4倍になります。</p><table class="t"><tr><th></th><th>明刻</th><th>暗刻</th><th>明槓</th><th>暗槓</th></tr><tr><td>2〜8</td><td>2</td><td>4</td><td>8</td><td>16</td></tr><tr><td>1・9・字牌</td><td>4</td><td>8</td><td>16</td><td>32</td></tr></table><p class="note">ロンした牌で完成した刻子は、明刻として数えます。</p>`,
+    fig:`<div class="figrow"><div class="figitem"><span class="lbl">ポンした刻子（2符）</span>${T('5^55p')}</div><div class="figitem"><span class="lbl">暗刻（8符）</span>${T('999m')}</div></div>`},
+   {h:'3. 雀頭', body:`<p>雀頭が<b>白・發・中、自風、場風</b>なら<b>2符</b>。それ以外は0符です。</p>`},
+   {h:'4. 待ちの形', body:`<p><b>嵌張・辺張・単騎</b>なら<b>2符</b>。両面・双碰は0符です。</p>`},
+   {h:'形で決まっている符', body:`<table class="t"><tr><td>平和のツモ</td><td><b>20符</b></td></tr><tr><td>平和のロン</td><td><b>30符</b></td></tr><tr><td>七対子</td><td><b>25符</b>（切り上げない）</td></tr></table><p>平和は「符が付くものが何もない形」の役なので、いつもこの符になります。鳴いた手のロンで合計が20符のときは、30符として数えます。</p>`}
+  ],
+  quiz:[
+   {q:'么九牌の暗刻（例：999萬を自分でそろえた）は何符？', tiles:'999m', c:['2符','4符','8符'], a:2, e:'2〜8の暗刻は4符、1・9・字牌の暗刻はその2倍の8符です。'},
+   {q:'足した合計が34符。最後は何符になる？', c:['30符','34符','40符'], a:2, e:'10符単位で切り上げるので、40符です。'},
+   {q:'2符が付く待ちは？', c:['両面','嵌張','双碰'], a:1, e:'嵌張・辺張・単騎は2符、両面・双碰は0符です。'}
+  ]},
+{ id:'l18', title:'点数計算③ 通して計算', sub:'例題3つで、役から点数まで',
+  sections:[
+   {h:'計算の順番', body:`<ol style="margin:6px 0 0;padding-left:1.3em"><li><b>翻</b>を数える（役＋ドラ）。5翻以上なら、ここで点数が決まる</li><li>4翻以下なら<b>符</b>を数えて、切り上げる</li><li><b>親か子か、ロンかツモか</b>を見て、早見表で点数を出す</li></ol>`},
+   {h:'例題1：子・門前でロン', body:`<p>リーチをかけて、5筒でロン。</p><ul><li>翻：リーチ1＋断么九1＋平和1＝<b>3翻</b></li><li>符：平和のロンなので<b>30符</b></li><li>子の30符3翻のロン → <b>3900点</b></li></ul>`,
+    fig:`${T('234m 567m 34p 678s 88s','hand')} ${T('5p','')}<div class="cap">34筒の両面待ちに、5筒でロン。</div>`},
+   {h:'例題2：子・鳴いてツモ', body:`<p>中をポンしていて、8索をツモ。</p><ul><li>翻：役牌（中）<b>1翻</b></li><li>符：20＋中の明刻4＋5萬の暗刻4＋ツモ2＝<b>30符</b></li><li>子の30符1翻のツモ → <b>300-500</b>（子が300点ずつ、親が500点。合計1100点）</li></ul>`,
+    fig:`${T('555m 234p 67s 99s','hand')} ${T('8s','')} ${T('7^77z','')}<div class="cap">67索の両面待ちに、8索をツモ。右は中のポン。</div>`},
+   {h:'例題3：親・七対子でロン', body:`<p>リーチをかけて、東でロン。</p><ul><li>翻：リーチ1＋七対子2＝<b>3翻</b></li><li>符：七対子は<b>25符</b></li><li>親の25符3翻のロン → <b>4800点</b></li></ul>`,
+    fig:`${T('11m 55m 22p 88p 33s 66s 1z','hand')} ${T('1z','')}`},
+   {h:'早見表の数字はどこから来る？', body:`<p>もとになる式です。覚えなくても、表が使えれば大丈夫です。</p><p><b>基本点 ＝ 符 × 2を（翻＋2）回かけた数</b></p><ul><li>子のロンは基本点×4、親のロンは×6</li><li>ツモは、子の支払いが×1、親の支払いが×2</li><li>最後に100点単位で切り上げ</li></ul><p>例：30符3翻なら 30×2×2×2×2×2＝960。子のロンは 960×4＝3840 → 切り上げて3900点。</p>`},
+   {h:'さあ、挑戦しよう', body:`<p>「<b>点数計算チャレンジ</b>」のステップ1（早見表）、ステップ2（符）、ステップ3（全部）の順に進むのがおすすめです。遊んでいる間も、早見表と符のまとめを開けます。</p><p><a class="btn" href="score-challenge.html">点数計算チャレンジへ</a></p>`}
+  ],
+  quiz:[
+   {q:'点数計算で最初に数えるのは？', c:['符','翻','本場'], a:1, e:'先に翻を数えます。5翻以上なら、符を数えなくても点数が決まります。'},
+   {q:'門前でロン、2〜8の暗刻が1つ、嵌張待ち。符は？（雀頭は数牌）', c:['30符','40符','50符'], a:1, e:'20＋門前ロン10＋暗刻4＋嵌張2＝36符。切り上げて40符です。'},
+   {q:'親が30符3翻でロン。点数は？', c:['3900点','5800点','7700点'], a:1, e:'早見表の「親・30符」の3翻は5800点です。子の3900点の約1.5倍です。'}
   ]}
 ];
 
@@ -1288,6 +1507,14 @@ const GLOSSARY = [
  ['槓子','かんつ','同じ牌4枚の組。1つの面子として数える。'],
  ['嵌張','かんちゃん','46のように、間の牌を待つ形。'],
  ['局','きょく','1回の和了り、または流局までの区切り。'],
+ ['食い下がり','くいさがり','鳴くと役の翻が1つ下がること。三色同順や混一色など。'],
+ ['壁','かべ','4枚とも見えている牌。その牌を使う両面待ちはできない。'],
+ ['現物','げんぶつ','ある人がすでに捨てた牌。その人にはロンされない。'],
+ ['スジ','すじ','捨て牌から、両面待ちでは当たらないと分かる牌。'],
+ ['跳満','はねまん','6〜7翻。子12000点、親18000点。'],
+ ['倍満','ばいまん','8〜10翻。子16000点、親24000点。'],
+ ['三倍満','さんばいまん','11〜12翻。子24000点、親36000点。'],
+ ['副底','ふーてい','符の計算のはじめに、だれにでも付く20符。'],
  ['供託','きょうたく','リーチのときに出した1000点棒など。次に和了った人がもらう。'],
  ['国士無双','こくしむそう','么九牌13種類を集める役満。'],
  ['子','こ','親以外の3人。'],
@@ -1305,7 +1532,7 @@ const GLOSSARY = [
  ['単騎','たんき','1枚だけの牌と同じ牌を待ち、雀頭を作る形。'],
  ['チー','ちー','上家の捨て牌をもらって順子を作ること。'],
  ['七対子','ちーといつ','対子を7つそろえる形の役（2翻）。'],
- ['中張牌','ちゅうちゃんぱい','2〜8の数牌。'],
+ ['中張牌','ちゅんちゃんぱい','2〜8の数牌。'],
  ['ツモ','つも','山から牌を取ること。また、自分で引いた牌で和了ること。'],
  ['点棒','てんぼう','点数のやりとりに使う棒。'],
  ['テンパイ','てんぱい','あと1枚で和了れる状態（聴牌）。'],
@@ -1539,12 +1766,12 @@ function vCert(){
     ${done?`<section class="cert">
       ${T('1z 5z 6z 7z','sm')}
       <h2>修了証</h2>
-      <div class="name"></div>
+      <div class="name" data-noruby></div>
       <p>あなたは「麻雀きほん教室」の<br>全${LESSONS.length}レッスンを修了しました。<br>麻雀の基本は、もうばっちりです。</p>
       <div class="row" style="justify-content:center;gap:18px"><span class="date">${dateStr}</span><span class="seal">麻雀<br>教室</span></div>
     </section>
     <section class="card"><h2 style="font-size:17px">次のステップ</h2>
-      <ul style="margin:8px 0 0;padding-left:1.2em"><li><b>役ガチャ＆役図鑑</b>：役を集めながら覚える</li><li><b>役当てクイズ対決</b>：手牌を見て役を当てる</li><li><b>点数計算チャレンジ</b>：符と点数の計算を練習する</li></ul>
+      <ul style="margin:8px 0 0;padding-left:1.2em"><li><b>役ガチャ図鑑</b>：役を集めながら覚える</li><li><b>役当てクイズ対決</b>：手牌を見て役を当てる</li><li><b>点数計算チャレンジ</b>：符と点数の計算を練習する</li></ul>
       <p class="small muted" style="margin-top:8px">まずは「練習」タブで、学んだことを試してみましょう。</p></section>`
     : `<section class="card"><h2>修了証はまだです</h2><p>全${LESSONS.length}レッスンのミニクイズに全問正解すると、修了証がもらえます。いまは ${doneCount()} レッスン完了です。</p></section>`}
   </div>`;
@@ -1772,7 +1999,7 @@ function vGlossary(){
     const sk = s.replace(/[ァ-ヶ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
     const list=GLOSSARY.filter(([w,r,m])=>!s || w.includes(s) || r.includes(sk) || m.includes(s)).sort((a,b)=>a[1].localeCompare(b[1],'ja'));
     let html='', cur='';
-    for (const [w,r,m] of list){ const k=kanaRow(r); if(k!==cur){ cur=k; html+=`<div class="kana-head">${k}</div>`; } html+=`<div class="term"><b>${esc(w)}</b><span class="rd">${esc(r)}</span><p>${esc(m)}</p></div>`; }
+    for (const [w,r,m] of list){ const k=kanaRow(r); if(k!==cur){ cur=k; html+=`<div class="kana-head">${k}</div>`; } html+=`<div class="term"><b data-noruby>${esc(w)}</b><span class="rd">${esc(r)}</span><p>${esc(m)}</p></div>`; }
     document.getElementById('glist').innerHTML = html || '<p class="muted">見つかりませんでした。ひらがなやカタカナでも探せます。</p>';
   };
   inp.oninput=draw; draw();
@@ -1791,7 +2018,7 @@ function vBoard(){
       .sort((a,b)=> b.done-a.done || (b.best.mentsu+b.best.tenpai+b.best.dora)-(a.best.mentsu+a.best.tenpai+a.best.dora));
     body = rows.length ? `<section class="card" style="padding-block:6px">${rows.map((r,i)=>`<div class="board-row ${r.id===cloud.uid?'me':''}">
       <span class="rk">${i+1}</span>
-      <div style="min-width:0"><div class="nm" data-nick="${i}"></div><div class="minibar"><i style="width:${r.done/LESSONS.length*100}%"></i></div><div class="small muted">${r.done} / ${LESSONS.length} レッスン${r.done===LESSONS.length?' <span class="chip done">修了</span>':''}</div></div>
+      <div style="min-width:0"><div class="nm" data-noruby data-nick="${i}"></div><div class="minibar"><i style="width:${r.done/LESSONS.length*100}%"></i></div><div class="small muted">${r.done} / ${LESSONS.length} レッスン${r.done===LESSONS.length?' <span class="chip done">修了</span>':''}</div></div>
       <div class="sc">面子 ${r.best.mentsu}<br>テンパイ ${r.best.tenpai}<br>ドラ ${r.best.dora}</div></div>`).join('')}</section>`
       : `<section class="card"><p>まだだれも記録がありません。レッスンを1つ終えると、ここに表示されます。</p></section>`;
     view._rows=rows;
@@ -1835,5 +2062,6 @@ MJP.onChange(()=>{
 });
 
 render();
+{ const id=location.hash.slice(1); if(LESSONS.some(l=>l.id===id)) openLesson(id); } // 他のゲームから #l16 のように直接レッスンを開く
 initCloud();
 </script>

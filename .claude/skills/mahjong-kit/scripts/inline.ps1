@@ -1,4 +1,4 @@
-﻿# mahjong-kit：HTML の中の <script data-mj="engine"> / <script data-mj="tiles"> / <script data-mj="profile"> に最新の assets を流し込む
+﻿# mahjong-kit：HTML の中の <script data-mj="engine"> / <script data-mj="tiles"> / <script data-mj="profile"> / <script data-mj="furigana"> に最新の assets を流し込む
 # 何度実行しても同じ結果になる（中身を置き換えるだけ）。Node がない Windows でも動く。
 #   powershell -ExecutionPolicy Bypass -File inline.ps1 path\to\index.html
 param([Parameter(Mandatory = $true)][string]$Html)
@@ -6,7 +6,7 @@ $kit = Split-Path -Parent $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $text = [IO.File]::ReadAllText((Resolve-Path $Html), $utf8)
 $found = 0
-foreach ($name in @('engine', 'tiles', 'profile')) {
+foreach ($name in @('engine', 'tiles', 'profile', 'furigana')) {
   $code = [IO.File]::ReadAllText((Join-Path $kit "assets\$name.js"), $utf8)
   $pattern = '(<script data-mj="' + $name + '">)[\s\S]*?(</script>)'
   if ([regex]::IsMatch($text, $pattern)) {
